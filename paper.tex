@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{A Lean 4 Formalization of the Zero-Free Order-Six Skolem Sequence via Discrete Orbital Axis Synchronization}
+\author{Micha{\l} Machura\\Independent researcher\\\texttt{freeday.pl@gmail.com}}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We present a machine-checked proof that the integer linear recurrence sequence in equation (13), Section 8.3 of Bacik et al.'s 2026 survey of the Skolem and positivity problems never vanishes. The sequence begins \(12,49,374,6003,21520,150773\). We reconstruct the modular and 23-adic mechanism of a prior proof dated 11 December 2026 in exact Gaussian-integer orbital coordinates. The Lean 4.35.0 formalization verifies the initial conditions, recurrence, uniqueness, modular restriction and unbounded-index nonvanishing theorem. Both final theorems compile without \texttt{sorryAx}. This is a formal verification of one specific instance, not a solution of the general order-six Skolem problem.
+\end{abstract}
+\section{Statement and provenance}
+Bacik et al.~\cite{survey} present an order-six recurrence at the Skolem frontier. A prior AI-assisted elementary solution was published by Tornado guy on 11 December 2026~\cite{prior}. We give a formal reconstruction of the same modular and lifting mechanism using exact orbital state transitions. We do not claim independent priority or a fundamentally new arithmetic method.
+\begin{theorem}
+Let \(u:\mathbb N\to\mathbb Z\) have initial values \(12,49,374,6003,21520,150773\) and satisfy
+\[
+u_{n+6}=10u_{n+5}-19u_{n+4}+532u_{n+3}
+-5267u_{n+2}+8970u_{n+1}-4225u_n.
+\]
+Then \(u_n\ne0\) for every \(n\ge0\).
+\end{theorem}
+\section{Orbital representation}
+Let \(A=8+i\) and \(B=-4+7i\). Both have norm \(65\). The characteristic polynomial is
+\[
+(X^2-16X+65)(X^2+8X+65)(X-1)^2.
+\]
+The closed form \(u_n=8\operatorname{Re}(A^n)+4\operatorname{Re}(B^n)+n\) satisfies the recurrence and the six initial conditions. By uniqueness it equals the specified sequence.
+Writing \(A^n=x+iy\), \(B^n=z+iw\), the state \((x,y,z,w,t)\) starts at \((1,0,1,0,0)\), with \(t=n\), and evolves by
+\[
+(x,y,z,w,t)\mapsto(8x-y,x+8y,-4z-7w,7z-4w,t+1).
+\]
+The output projection is \(8x+4z+t\). All coordinates are integers; no floating-point angles are used.
+\section{Modular restriction}
+Exact Gaussian powers give \(A^{48}\equiv B^{48}\equiv1\pmod{48}\). Thus the state modulo 48 returns after 48 steps. The 48 output residues, in index order, are
+\begin{center}
+\begin{tabular}{rrrrrrrrrrrr}
+12&1&38&3&16&5&42&7&20&9&46&11\\
+24&13&2&15&28&17&6&19&32&21&10&23\\
+36&25&14&27&40&29&18&31&44&33&22&35\\
+0&37&26&39&4&41&30&43&8&45&34&47
+\end{tabular}
+\end{center}
+Therefore any zero must have \(n\equiv36\pmod{48}\), hence \(n>0\) and \(n\equiv12\pmod{24}\). Lean checks the finite table and proves periodic extension for every natural index.
+\section{Axis synchronization and lifting}
+Exact modular powers give \(A^{12}\equiv B^{12}\equiv21i\) and \(A^{24}\equiv B^{24}\equiv19\pmod{23}\). Consequently for every \(m\equiv12\pmod{24}\), both real projections are divisible by 23.
+\begin{lemma}
+For an odd prime \(p\), \(s\ge1\) and \(z=a+bi\in\mathbb Z[i]\), if \(p^s\mid a\), then \(p^{s+1}\mid\operatorname{Re}(z^p)\).
+\end{lemma}
+\begin{proof}
+Expand
+\[
+\operatorname{Re}(z^p)=\sum_{j=0}^{(p-1)/2}(-1)^j\binom p{2j}a^{p-2j}b^{2j}.
+\]
+The first term \(a^p\) is divisible by \(p^{ps}\), hence by \(p^{s+1}\). Each remaining term has a binomial coefficient divisible by \(p\) and a positive power of \(a\), divisible by \(p^s\).
+\end{proof}
+\begin{proof}[Proof of the theorem]
+Suppose \(u_n=0\). Then \(n\equiv36\pmod{48}\). Write \(n=23^km\) with \(23\nmid m\). Since \(23\equiv-1\pmod{24}\), we have \(m\equiv12\pmod{24}\). Both real projections at \(m\) are divisible by 23. Applying the lemma \(k\) times yields
+\[
+23^{k+1}\mid\operatorname{Re}(A^n),\qquad
+23^{k+1}\mid\operatorname{Re}(B^n).
+\]
+Hence \(u_n\equiv n\pmod{23^{k+1}}\), but \(23^{k+1}\nmid n\), a contradiction.
+\end{proof}
+In fact, on the surviving class the proof gives \(v_{23}(u_n)=v_{23}(n)\). For examples, at indices \(36,276,19044\) the separating moduli are \(23,529,12167\) and the corresponding nonzero residues are \(13,276,6877\).
+\section{Formal verification and reproduction}
+The file \texttt{FormerHard6.lean} uses only \texttt{import Lean}. Its central theorems include \texttt{former\_gate}, \texttt{phase\_axis}, \texttt{odd\_linear}, \texttt{axis\_raise23}, \texttt{separator}, \texttt{former\_no\_zero}, \texttt{former\_recurrence}, \texttt{recurrence\_equal}, and \texttt{order6\_no\_zero}. The formal lifting step is an exact odd-power expansion with a remainder divisible by the square of the current modulus. A well-founded descent through \(n/23\) constructs a common divisor of the orbital projections that does not divide \(n\). The final theorem quantifies over every integer-valued sequence with the stated recurrence and initial values.
+Run \texttt{lean FormerHard6.lean} with Lean 4.35.0. On 13 December 2026 this command exited with code 0. Both final theorems report only \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; no \texttt{sorryAx}. The exact source SHA-256 is
+\begin{center}\small\texttt{70d1cb689ca1f7f44b3f9214b819e36c1}\\
+\texttt{38cdca6af73edddd952ade1f5d25851}\end{center}
+The complete source, compiler record and reproduction instructions are available at \url{https://github.com/Proszeopomoc/skolem-order6-lean}. This is a local compiler verification, not an external peer review.
+\section{Scope and AI disclosure}
+The construction is an exact discrete orbital representation of the known arithmetic mechanism, not a proof of all order-six instances. The different coefficients of the harder preset studied separately prevent direct transfer of this argument. ChatGPT (GPT-6.2 in the formalization and write-up conversation) assisted with mathematical reconstruction, coding, debugging and drafting; the Lean kernel checked the final code. The earlier proof by Tornado guy is acknowledged explicitly. The initial compiler attempt failed on a library lemma name; replacing \texttt{Int.ofNat\_add} with \texttt{Int.natCast\_add} gave the successful build. No claim is made that this is the first formalization worldwide.
+\begin{thebibliography}{9}
+\bibitem{survey} P. Bacik, T. Karimov, F. Luca, J. Nieuwveld, J. Ouaknine, D. Purser, and J. Worrell, \emph{A Survey of the Skolem and Positivity Problems for Linear Recurrence Sequences}, 2026, Section 8.3, equation (13). \url{https://people.mpi-sws.org/~joel/publications/skolem_and_positivity_survey26abs.html}.
+\bibitem{prior} Tornado guy, \emph{An elementary proof that a specific order-six Skolem sequence never vanishes}, 11 December 2026, DOI \href{https://doi.org/10.5281/zenodo.25076696}{10.5281/zenodo.25076696}; \url{https://aixiv.online/abs/2612.03712}.
+\end{thebibliography}
+\end{document}

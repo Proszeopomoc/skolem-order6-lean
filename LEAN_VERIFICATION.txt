@@ -1,0 +1,5 @@
+Lean 4.35.0; compiler execution on 2026-12-13; source SHA256: 70d1cb689ca1f7f44b3f9214b819e36c138cdca6af73edddd952ade1f5d25851
+'Orbital.former_no_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orbital.order6_no_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+LEAN_EXIT=0
