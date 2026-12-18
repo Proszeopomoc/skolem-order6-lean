@@ -134,7 +134,7 @@ Apache-2.0, see `LICENSE` and `NOTICE`.
 ## Attribution
 
 - **Michał Machura** (independent researcher) asked for this tool on 18 December 2026, in a conversation about the usefulness of the "New Hard" proof.
-- **The binary digit method** comes from his repository work, developed with ChatGPT: `BinaryOrbit.exact_digits`, `predict`, `ret` in `skolem-order6-lean` / `doam-engine`.
+- **The binary digit method** comes from his repository work, developed with ChatGPT: `BinaryOrbit.exact_digits`, `predict`, `ret` in `skolem-order6-lean` / `doam-engine`. The underlying idea, that a zero is pinned to one local zero at every prime, was posted first in [skolem-2520 PR #12](https://github.com/TORNADOG69/skolem-2520/pull/12) on 12 Dec 2026. lrs-sieve is a Lean-certified, general-recurrence version of that idea.
 - **Claude (Anthropic, Opus 5.5)** carried out:
   - the generalization to arbitrary primes and recurrences;
   - the Python tool;
