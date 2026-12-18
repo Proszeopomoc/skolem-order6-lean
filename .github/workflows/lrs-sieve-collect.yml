@@ -1,0 +1,42 @@
+name: lrs-sieve collect benchmark results
+
+# Writing a run id into lrs-sieve/benchmark/COLLECT (on branch tool/lrs-sieve)
+# downloads that run's shard artifacts, aggregates them and commits
+# SUMMARY.md, summary.json and results.jsonl to lrs-sieve/benchmark/results/.
+on:
+  push:
+    branches: [tool/lrs-sieve]
+    paths: ["lrs-sieve/benchmark/COLLECT"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read run id
+        id: rid
+        run: echo "id=$(head -1 lrs-sieve/benchmark/COLLECT | tr -dc 0-9)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.rid.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: shard-*
+          path: lrs-sieve/benchmark/all
+      - name: Aggregate and commit
+        working-directory: lrs-sieve/benchmark
+        run: |
+          python3 aggregate.py all
+          mkdir -p results
+          cp all/SUMMARY.md all/summary.json results/
+          cat all/*/results_*.jsonl | sort -t: -k2 -n > results/results.jsonl
+          echo "Source run: https://github.com/${{ github.repository }}/actions/runs/${{ steps.rid.outputs.id }}" >> results/SUMMARY.md
+          cat results/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "lrs-sieve: DOAM-4851 benchmark results from run ${{ steps.rid.outputs.id }}"
+          git push
