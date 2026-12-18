@@ -1,0 +1,55 @@
+import LrsSieve.BeatCore
+/-! Equal-amplitude sequence O5_1594:
+u(n) = (-40)·u(n-1) + (-638)·u(n-2) + (-4646)·u(n-3) + (-8845)·u(n-4) + (42050)·u(n-5), initial values [-3, 0, -264, 5358, -80688];
+closed form u(n) = (-3) * (2)^n + 2Re((-1+0i)·(-12+1i)^n) + 2Re((1+0i)·(-9+8i)^n).
+Zeros: [1]. Reduced bound N1 = 40. -/
+namespace O5_1594
+open Beat
+
+def u : Nat → Int
+  | 0 => -3
+  | 1 => 0
+  | 2 => -264
+  | 3 => 5358
+  | 4 => -80688
+  | n+5 => (-40) * u (n+4) + (-638) * u (n+3) + (-4646) * u (n+2) + (-8845) * u (n+1) + (42050) * u (n+0)
+
+def c : G := ⟨-1, 0⟩
+def z : G := ⟨-12, 1⟩
+def d : G := ⟨1, 0⟩
+def w : G := ⟨-9, 8⟩
+def t (n : Nat) : Int := (-3) * (2)^n
+def W (n : Nat) : Int := wave t c z d w n
+
+theorem W_rec (n : Nat) : W (n+5) = (-40) * W (n+4) + (-638) * W (n+3) + (-4646) * W (n+2) + (-8845) * W (n+1) + (42050) * W (n+0) := by
+  simp only [W, wave, t, Int.pow_add, Beat.gpow_add z n 1, Beat.gpow_add w n 1, Beat.gpow_add z n 2, Beat.gpow_add w n 2, Beat.gpow_add z n 3, Beat.gpow_add w n 3, Beat.gpow_add z n 4, Beat.gpow_add w n 4, Beat.gpow_add z n 5, Beat.gpow_add w n 5]
+  simp only [gpow, G.mul, c, d, z, w]
+  grind
+
+theorem eq : ∀ n, u n = W n
+  | 0 => by decide
+  | 1 => by decide
+  | 2 => by decide
+  | 3 => by decide
+  | 4 => by decide
+  | n+5 => by
+      rw [W_rec]; simp only [u]; rw [eq (n+4), eq (n+3), eq (n+2), eq (n+1), eq (n+0)]
+
+/-- Finite part, checked by the kernel. -/
+theorem finite : ∀ n, n < 40 → W n = 0 → n ∈ ([1] : List Nat) := by decide +kernel
+
+/-- Every zero of u is listed, given the two beat-norm inequalities from n = 40 on. -/
+theorem full
+    (h1 : (∀ n, 40 ≤ n → t n * t n * ((G.mul c (gpow z n)).nrm * (G.mul c (gpow z n)).nrm * (G.mul c (gpow z n)).nrm)
+        < B1 (G.mul c (gpow z n)) (G.mul d (gpow w n)) * B1 (G.mul c (gpow z n)) (G.mul d (gpow w n))))
+    (h2 : (∀ n, 40 ≤ n → t n * t n * ((G.mul c (gpow z n)).nrm * (G.mul c (gpow z n)).nrm * (G.mul c (gpow z n)).nrm)
+        < B2 (G.mul c (gpow z n)) (G.mul d (gpow w n)) * B2 (G.mul c (gpow z n)) (G.mul d (gpow w n)))) :
+    ∀ n, u n = 0 → n ∈ ([1] : List Nat) := by
+  intro n hz
+  rw [eq] at hz
+  by_cases h : n < 40
+  · exact finite n h hz
+  · exact absurd hz (wave_no_zero_sharp t c z d w 40 (by decide) (by decide) h1 h2 n (by omega))
+
+end O5_1594
+#print axioms O5_1594.full

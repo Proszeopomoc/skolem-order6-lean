@@ -78,3 +78,20 @@ led to the beat (equal amplitude) case; the reduction, constants and certificate
 | 4687 | -19+4i | -16+11i | 0+2i | -2+0i | 1.63e+15 | PASS |
 | 4690 | -19+4i | -16+11i | 0+2i | 2+0i | 1.63e+15 | PASS |
 | 4762 | -19+4i | -16+11i | 2+2i | 2+2i | 1.63e+15 | PASS |
+
+## Update (18 Dec 2026, evening): order 5, reduction, full Lean statements
+
+- `BeatCore.lean` (also `lean/LrsSieve/BeatCore.lean`): beat identity, zero → beat norms, and
+  `wave_no_zero_sharp`; Lean 4 core only, standard axioms.
+- `reduce.py`: Matveev bound N0 plus a reduction (best approximations of the rotation angle) to N1.
+  Order 6 (the 40 above): N0 ≤ 2.2e15, N1 between 38 and 55.
+- `order6_full/`: the 40 sieve certificates extended by `Full.full`: u = closed form (kernel-checked),
+  and given the beat inequalities from 10^30 on, u has no zero.
+- `order5/`: 6,732 order-five sequences a·rho^n + 2Re(c z^n) + 2Re(d w^n) with |c| = |d|
+  (11 root pairs, rho in {1,2,3}, a in {1,-1,2,-3}, 51 equal-norm coefficient pairs).
+  N0 ≤ 4.7e15, N1 between 23 and 84. 6,632 have no zero; 100 have exactly one zero (n = 0: 66, n = 1: 33, n = 2: 1).
+  Each file proves the finite part n < N1 by `decide +kernel` and the full statement given the beat
+  inequalities from N1 on. All 6,732 checked (`lean5_results.txt`).
+- `paper/beat_skolem.pdf`: write-up.
+- Not formalized: Matveev's theorem and the numerical reduction (mpmath, 150 digits); they are the
+  hypotheses h1, h2 of each `full` theorem.

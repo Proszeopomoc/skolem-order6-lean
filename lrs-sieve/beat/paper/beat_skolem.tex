@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\N}{\mathrm{N}}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\dist}[1]{\lVert #1\rVert}
+
+\title{Equal amplitudes make the Skolem problem effective\\
+for two pairs of dominant roots on one circle:\\
+order five and six, with Lean~4 certificates}
+\author{Micha{\l} Machura}
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Skolem problem is open for linear recurrences of order five. The obstruction is
+the case of four dominant roots $z,\bar z,w,\bar w$ on one circle, where the dominant
+part $2\Re(c z^n)+2\Re(d w^n)$ moves on a two-dimensional torus. We observe that when the
+two amplitudes are equal, $|c|=|d|$, the sum-to-product identity splits the zero set of the
+dominant part into two one-dimensional subtorus cosets; each is controlled by a linear form in
+logarithms, and the problem becomes effective. For Gaussian integer data we make this explicit
+for the two shapes $u(n)=n+2\Re(cz^n)+2\Re(dw^n)$ (order six) and
+$u(n)=a\rho^n+2\Re(cz^n)+2\Re(dw^n)$ with $\rho^2<|z|^2$ (order five).
+We apply it to (i) the 40 sequences with equal amplitudes among the 2,727 left unresolved
+(status UNKNOWN) by the DOAM~1.1 engine on the 4,851-sequence test list of
+\texttt{TORNADOG69/skolem-2520}: none has a zero; and (ii) a family of 6,732 order-five
+sequences: 6,632 have no zero and 100 have exactly one zero, at $n\le 2$. Matveev's theorem gives
+$n<4.7\cdot10^{15}$, a Baker--Davenport-type reduction brings this below $85$. The beat identity,
+the reduction from a zero to the beat inequalities, the identification of each recurrence with its
+closed form and all finite checks are verified by the Lean~4 kernel (core library only, standard
+axioms). Matveev's theorem and the numerical reduction are not formalized; they enter the Lean
+statements as explicit hypotheses. For unequal amplitudes the zero curve contains no subtorus
+coset and the method does not apply; this includes the SKOLEM tool's ``New Hard'' instance.
+\end{abstract}
+
+\section{Introduction}
+
+A linear recurrence sequence (LRS) $u$ over $\mathbb Z$ has a zero if $u(n)=0$ for some
+$n\ge 0$; the Skolem problem asks for an algorithm deciding this. It is decidable for order at
+most four and open from order five on \cite{Survey26}. Theorem~1.4 of Bilu et al.\ \cite{BLNOPW25}
+(the Mignotte--Shorey--Tijdeman--Vereshchagin theorem) decides the problem when, at some place
+$v$ of a number field containing the roots, there are at most two dominant roots, or exactly three
+at an infinite place; Bacik \cite{Bac25} completed order four. Order five remains open because of
+sequences whose dominant part has four roots of equal modulus at the infinite place and no place
+with fewer than three dominant roots.
+
+Write the dominant part as $2\Re(c z^n)+2\Re(d w^n)$ with $|z|=|w|=R$. Dividing by
+$R^n$, the point $(\arg(c z^n),\arg(d w^n))$ moves on a torus by a fixed rotation, and a zero
+requires it to come exponentially close to the curve
+$|c|\cos X+|d|\cos Y=0$. When the curve is a union of straight lines (cosets of one-dimensional
+subtori) the question reduces to one circle and Baker's method applies; when it is genuinely
+curved, nobody knows how to bound the approximation effectively.
+
+\paragraph{Main observation.} The curve is a union of lines exactly when $|c|=|d|$
+(Lemma~\ref{lem:curve}). Then
+$\cos X+\cos Y=2\cos\frac{X+Y}{2}\cos\frac{X-Y}{2}$, the familiar formula for beats of two
+waves, and each factor is one circle.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item An exact integer form of the beat identity for Gaussian integers (Theorem~\ref{thm:beat}),
+and the resulting reduction of a zero to two one-circle inequalities (Theorem~\ref{thm:reduce}).
+\item Effective bounds: Matveev's theorem, then a reduction step (Section~\ref{sec:bounds}).
+\item Applications: the 40 equal-amplitude UNKNOWN instances of the DOAM~1.1 benchmark
+(order six), and 6,732 order-five sequences (Section~\ref{sec:results}).
+\item A Lean~4 formalization of everything except the two analytic inputs, which appear as
+explicit hypotheses (Section~\ref{sec:lean}).
+\end{enumerate}
+The sum-to-product identity is classical. We did not find its use to make the four-dominant-root
+case effective in the sources we checked \cite{Survey26,BLNOPW25,Bac25,BLNOPW22,LLNOPW22};
+in particular \cite{BLNOPW25} does not discuss factoring the dominant part. An expert check of the
+literature is still needed.
+
+\section{Setting}
+
+Gaussian integers are written $a=a_1+a_2 i$, with norm $\N(a)=a_1^2+a_2^2$ and conjugate $\bar a$.
+We consider
+\begin{equation}\label{eq:u}
+u(n)=t(n)+2\Re(c z^n)+2\Re(d w^n),\qquad c,d,z,w\in\mathbb Z[i],\quad
+\N(c)=\N(d)=A^2,\quad \N(z)=\N(w)=R^2,
+\end{equation}
+with either $t(n)=n$ (characteristic roots $1,1,z,\bar z,w,\bar w$; order six) or
+$t(n)=a\rho^n$ with $a,\rho\in\mathbb Z\setminus\{0\}$, $\rho^2<R^2$ (roots $\rho,z,\bar z,w,\bar w$;
+order five). Put
+\[
+\gamma_+=\frac{zw}{R^2},\ \kappa_+=\frac{cd}{A^2},\qquad
+\gamma_-=\frac{z\bar w}{R^2},\ \kappa_-=\frac{c\bar d}{A^2}.
+\]
+These lie in $\mathbb Q(i)$ on the unit circle. We assume $\gamma_\pm$ are not roots of unity;
+otherwise the torus orbit is a closed curve and the classical theory applies. For the examples
+below this is checked by the leading coefficient of the minimal polynomial ($>1$).
+
+\begin{lemma}\label{lem:curve}
+Let $A,B>0$. The curve $A\cos X+B\cos Y=0$ on $(\mathbb R/2\pi\mathbb Z)^2$ contains a coset of a
+one-dimensional subtorus if and only if $A=B$. For $A=B$ it is the union of the two cosets
+$X+Y\equiv\pi$ and $X-Y\equiv\pi \pmod{2\pi}$.
+\end{lemma}
+\begin{proof}
+With $\alpha=e^{iX}$, $\beta=e^{iY}$ the curve is $g=A(\alpha+\alpha^{-1})+B(\beta+\beta^{-1})=0$.
+A coset is $\alpha=\zeta s^{l}$, $\beta=\eta s^{-k}$ ($s$ on the unit circle, $(k,l)\neq 0$).
+Then $g$ is a Laurent polynomial in $s$ with exponents $l,-l,-k,k$; it vanishes identically only
+if $\{l,-l\}=\{k,-k\}$ and the coefficients cancel. For $l=-k$ this gives
+$A\zeta+B\eta=0=A\zeta^{-1}+B\eta^{-1}$, hence $A^2=B^2$; $l=k$ is the same. Conversely
+$\cos X+\cos Y=2\cos\frac{X+Y}2\cos\frac{X-Y}2$.
+\end{proof}
+
+\section{The beat identity and the reduction}
+
+\begin{theorem}[beat identity]\label{thm:beat}
+For $P,Q\in\mathbb Z[i]$ with $\N(P)=\N(Q)$,
+\[
+4\,(\Re P+\Re Q)^2\,\N(P)^3=\N\big(\N(P)+PQ\big)\cdot\N\big(\N(P)+P\bar Q\big).
+\]
+\end{theorem}
+\begin{proof}
+Write $P=Ma$, $Q=Mb$ with $M^2=\N(P)$ and $|a|=|b|=1$. Then
+$|\Re a+\Re b|=\tfrac12|1+ab|\,|1+a\bar b|$ (the sum-to-product formula), and
+$|1+ab|=|\N(P)+PQ|/\N(P)$, $|1+a\bar b|=|\N(P)+P\bar Q|/\N(P)$. Square and clear denominators.
+(As a polynomial identity in the four integer coordinates modulo $\N(P)=\N(Q)$ it is verified in
+Lean by the \texttt{grind} decision procedure; Section~\ref{sec:lean}.)
+\end{proof}
+
+Call $B_1=\N(\N(P)+PQ)$ and $B_2=\N(\N(P)+P\bar Q)$ the \emph{beat norms}. With
+$P=cz^n$, $Q=dw^n$ one has $\N(P)=A^2R^{2n}$ and $B_{1}=\N(P)^2|1+\kappa_+\gamma_+^n|^2$,
+$B_2=\N(P)^2|1+\kappa_-\gamma_-^n|^2$.
+
+\begin{theorem}[reduction]\label{thm:reduce}
+Let $u$ be as in \eqref{eq:u}. If $u(n)=0$, then $B_1B_2=t(n)^2\N(P)^3$. Consequently, if
+for both signs
+\begin{equation}\label{eq:beatineq}
+|1+\kappa_\pm\gamma_\pm^n| \;>\; s(n):=\sqrt{|t(n)|/(A R^n)},
+\end{equation}
+equivalently $t(n)^2\N(P)^3<B_1^2$ and $t(n)^2\N(P)^3<B_2^2$, then $u(n)\neq0$.
+\end{theorem}
+\begin{proof}
+$u(n)=0$ means $2(\Re P+\Re Q)=-t(n)$; insert in Theorem~\ref{thm:beat}. If both $B_i^2$ exceed
+$X=t(n)^2\N(P)^3\ge0$ then $(B_1B_2)^2>X^2$, contradicting $B_1B_2=X$.
+\end{proof}
+
+Since $|1+e^{2\pi i x}|\ge 4\dist{x}$ (distance to the nearest integer), with
+$\theta_\pm=\arg(\gamma_\pm)/2\pi$ and $\mu_\pm=\arg(-\kappa_\pm)/2\pi$,
+a zero at $n\ge1$ forces, for one sign,
+\begin{equation}\label{eq:circle}
+\dist{n\theta_\pm+\mu_\pm}\le s(n)/4 ,
+\end{equation}
+an inequality on one circle: a single runner with speed $\theta_\pm$ must reach a fixed point
+$-\mu_\pm$ exponentially closely.
+
+\section{Effective bounds}\label{sec:bounds}
+
+\paragraph{Matveev.} Inequality \eqref{eq:circle} says that
+$\Lambda=n\log\gamma_\pm+\log(-\kappa_\pm)-2k\log(-1)$ satisfies
+$|\Lambda|\le \frac\pi2 s(n)$ for some integer $|k|\le n+1$, and $\Lambda\neq0$
+(if $\Lambda=0$ then $u(n)=t(n)\ne0$). Matveev's theorem \cite[Thm.~2.1]{Mat00} with three
+logarithms, $D=2$, $\chi=2$, $A_j\ge\max\{2h(\alpha_j),|\log\alpha_j|,0.16\}$ (computed per instance; $A_j\ge\pi$ always) gives $\log|\Lambda|>-C(1+\log(n+2))$ with an explicit $C$, for instance $C\approx3.4\cdot10^{11}$ when $R^2=65$.
+As a cross-check we also use the two-factor form
+$\log|(-\kappa)\gamma^n-1|>-3\cdot30^6\cdot3^{5.5}D^2(1+\log D)(1+\log 2n)A_1A_2$
+\cite{BMS06}. Comparing with the exponentially small right side of \eqref{eq:circle}
+gives $n<N_0$; the larger of the two bounds is used. Over all examples $N_0\le4.7\cdot10^{15}$.
+
+\paragraph{Reduction.} For all examples here $-\kappa_\pm$ is a fourth root of unity, so
+$\mu_\pm=j/m$ with $m\in\{1,2,4\}$ and \eqref{eq:circle} gives $\dist{mn\,\theta_\pm}\le m s(n)/4$.
+Let $p_k/q_k$ be the convergents of $\theta_\pm$ and choose $k$ with $q_{k+1}>mN_0$. By the best
+approximation property, $\dist{N\theta}\ge\dist{q_k\theta}$ for $0<N<q_{k+1}$, so a zero with
+$1\le n<N_0$ needs $m s(n)/4\ge \dist{q_k\theta_\pm}$, which bounds $n$ by an explicit $N_1$.
+(For irrational $\mu$ the Dujella--Peth\H{o} form of the Baker--Davenport lemma \cite{DP98} is used;
+the code implements it, but no example needed it.) Computations use 150 significant digits
+(\texttt{mpmath}). The resulting $N_1$ lie between $23$ and $84$.
+
+\paragraph{Finite part.} Zeros with $n<N_1$ are found by exact integer evaluation, and
+independently by the Lean kernel.
+
+\section{Results}\label{sec:results}
+
+\paragraph{Order six: the DOAM benchmark.} The list of 4,851 sequences
+$n+2\Re(cz^n)+2\Re(dw^n)$ over 11 equal-norm root pairs (norms 65 to 377) and 21 small coefficients
+was built in \texttt{TORNADOG69/skolem-2520} \cite{T14,T18}; DOAM~1.1 \cite{DOAM} certifies 1,758 of
+them by a local (prime-anchor) criterion, finds a zero in 366 and leaves 2,727 UNKNOWN. Exactly 40
+UNKNOWN instances have $|c|=|d|$.
+
+\begin{theorem}
+None of these 40 sequences has a zero.
+\end{theorem}
+For each: $N_0\le2.2\cdot10^{15}$, $N_1\le55$; and a multi-prime sieve certificate from
+\texttt{lrs-sieve} independently proves $u(n)\ne0$ for all $n<10^{30}$ (Lean kernel). The upstream
+authors describe the list as a constructed family, not a named open problem \cite{T24}; we did not
+check which of the 40 are also open after their own prime-anchor certificates.
+
+\paragraph{Order five: a family.} For each of the same 11 root pairs, $\rho\in\{1,2,3\}$,
+$a\in\{1,-1,2,-3\}$ and the 51 ordered pairs $(c,d)$ of the 21 coefficients with $\N(c)=\N(d)$,
+take $u(n)=a\rho^n+2\Re(cz^n)+2\Re(dw^n)$: 6,732 order-five integer sequences. Dominant roots by place: four at the infinite place ($\rho^2<R^2$); at a prime $p\mid R^2$
+exactly two of $z,\bar z,w,\bar w$ are $p$-adic units (each root is divisible by exactly one of the
+two Gaussian primes above $p$, see \cite{T24}), so three there together with $\rho$ (here
+$\gcd(\rho,R^2)=1$); four at $p\mid\rho$; five elsewhere. Hence there is no place with at most two
+dominant roots and no infinite place with exactly three, so \cite[Thm.~1.4]{BLNOPW25} does not
+apply, and with five distinct roots the sequences are outside Bacik's theorem for at most four
+distinct roots \cite{Bac25}.
+
+\begin{theorem}
+Of the 6,732 sequences, 6,632 have no zero; 100 have exactly one zero, at $n=0$ (66 sequences),
+$n=1$ (33) or $n=2$ (1).
+\end{theorem}
+Bounds: $N_0\le4.7\cdot10^{15}$, $N_1\le84$. A brute-force evaluation to $n=2000$ agrees.
+
+\section{Lean formalization}\label{sec:lean}
+
+Lean~4.34.1, core library only (no Mathlib); every theorem depends only on
+\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.
+\begin{itemize}
+\item \texttt{BeatCore.lean}: Gaussian integers, powers, norms;
+\texttt{beat\_identity} (Theorem~\ref{thm:beat}), \texttt{zero\_product},
+\texttt{no\_zero\_sharp} and \texttt{wave\_no\_zero\_sharp} (Theorem~\ref{thm:reduce} for all
+$n\ge n_0$).
+\item One file per sequence: the recurrence-defined $u$ equals the closed form
+(\texttt{eq}, by induction and \texttt{grind}); the finite part
+$\forall n<N_1,\ u(n)=0\Rightarrow n\in Z$ by \texttt{decide +kernel}; and
+\texttt{full}: if the two inequalities \eqref{eq:beatineq}, in the integer form
+$t(n)^2\N(P)^3<B_i^2$, hold for all $n\ge N_1$, then every zero of $u$ lies in the listed set $Z$.
+For the 40 order-six sequences the finite part is the sieve certificate below $10^{30}$.
+\end{itemize}
+The hypotheses of \texttt{full} are exactly what Matveev's theorem and the reduction establish;
+those two steps are the only parts not checked by the kernel.
+
+\section{Unequal amplitudes}
+
+For $|c|\ne|d|$ the zero curve contains no line (Lemma~\ref{lem:curve}), and straightening it
+by a change of coordinates destroys the uniform motion of the orbit (as in Kepler's equation).
+This is the case of the SKOLEM tool's New Hard instance
+$n+68\Re(8+i)^n+2\Re((4+i)(-4+7i)^n)$, where the amplitudes are $34$ and $\sqrt{17}$. A numerical
+experiment to $n=10^8$ finds its orbit statistically indistinguishable from random: record
+approaches to the four extreme points of the zero curve decrease like $n^{-1/2}$ and to the curve
+like $n^{-1}$ (fitted exponents $-0.45$ to $-0.60$ and $-0.92$), the closest normalized value
+being $1.6\cdot10^{-7}$ at $n=24{,}951{,}670$. No structure usable for a proof is visible.
+
+\section*{Origin of the idea and use of AI}
+The work was done in a conversation between the author and Claude (Anthropic), an AI assistant,
+not by an autonomous agent. The author's picture of the sequence as two interfering waves led to
+the beat (equal amplitude) case; the reduction, the bounds, the code and the Lean proofs were
+worked out by Claude in that conversation and checked as described. The 4,851-sequence list comes
+from \texttt{TORNADOG69/skolem-2520}, the UNKNOWN status from DOAM~1.1, the finite sieve from
+\texttt{lrs-sieve}. Code, certificates and logs:
+\url{https://github.com/Proszeopomoc/skolem-order6-lean}, branch \texttt{tool/lrs-sieve},
+folder \texttt{lrs-sieve/beat}.
+
+\begin{thebibliography}{99}
+\bibitem{Bac25} P.~Bacik, Completing the picture for the Skolem problem on
+order-4 linear recurrence sequences, \emph{TheoretiCS} 4 (2025),
+doi:10.46298/theoretics.25.28.
+\bibitem{BLNOPW25} Y.~Bilu, F.~Luca, J.~Nieuwveld, J.~Ouaknine, J.~Worrell, Skolem problem for
+linear recurrence sequences with 4 dominant roots (after Mignotte, Shorey, Tijdeman, Vereshchagin
+and Bacik), arXiv:2501.16290 (2025).
+\bibitem{BLNOPW22} Y.~Bilu, F.~Luca, J.~Nieuwveld, J.~Ouaknine, D.~Purser,
+J.~Worrell, Skolem meets Schanuel, MFCS 2022, LIPIcs 241,
+doi:10.4230/LIPIcs.MFCS.2022.20.
+\bibitem{BMS06} Y.~Bugeaud, M.~Mignotte, S.~Siksek, Classical and modular approaches to
+exponential Diophantine equations I, \emph{Ann.\ of Math.} 163 (2006), 969--1018.
+\bibitem{DP98} A.~Dujella, A.~Peth\H{o}, A generalization of a theorem of Baker and Davenport,
+\emph{Quart.\ J.\ Math.\ Oxford} 49 (1998), 291--306.
+\bibitem{LLNOPW22} R.~J.~Lipton, F.~Luca, J.~Nieuwveld, J.~Ouaknine,
+D.~Purser, J.~Worrell, On the Skolem problem and the Skolem conjecture,
+LICS 2022, doi:10.1145/3531130.3533328.
+\bibitem{Mat00} E.~M.~Matveev, An explicit lower bound for a homogeneous rational linear form in
+logarithms of algebraic numbers II, \emph{Izv.\ Math.} 64 (2000), 1217--1269.
+\bibitem{Survey26} P.~Bacik, T.~Karimov, F.~Luca, J.~Nieuwveld, J.~Ouaknine,
+D.~Purser, J.~Worrell, A survey of the Skolem and Positivity Problems for
+linear recurrence sequences, 2026,
+\url{https://people.mpi-sws.org/~joel/publications/skolem_and_positivity_survey26.pdf}.
+\bibitem{DOAM} M.~Machura, DOAM Engine 1.1, \url{https://github.com/Proszeopomoc/doam-engine}.
+\bibitem{T14} TORNADOG69, Turn the 23-adic anchor into a general inert-prime test,
+\url{https://github.com/TORNADOG69/skolem-2520/pull/14} (December 2026).
+\bibitem{T18} TORNADOG69, Add joint anchors: 2,278 of the PR \#14 family proved zero-free,
+\url{https://github.com/TORNADOG69/skolem-2520/pull/18} (December 2026).
+\bibitem{T24} TORNADOG69, Explicit zero-free families for order-6 recurrences with equal-norm
+Gaussian roots (draft write-up),
+\url{https://github.com/TORNADOG69/skolem-2520/pull/24} (December 2026).
+\end{thebibliography}
+\end{document}
