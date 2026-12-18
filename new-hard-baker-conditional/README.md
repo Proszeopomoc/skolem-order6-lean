@@ -2,6 +2,8 @@
 
 Author: Michał Machura (independent researcher). Developed in interactive
 conversations with AI assistants (ChatGPT, Claude); see process.md.
+Published: aiXiv:2612.07002, https://aixiv.online/abs/2612.07002 (18 Dec 2026, CC BY 4.0, AI label ai-derived).
+
 This is a CONDITIONAL result about one specific sequence, not a solution of
 the Skolem problem at order six.
 
@@ -33,3 +35,9 @@ come from the author's research repository (Abc*.lean: namespace renamed
 GlobalSeparation -> AbcSide only, to avoid a name clash). LowerBound257,
 BakerConditional and DescentStep were written in this work. ZeroPhase uses
 native_decide for its own theorems; the results above do not depend on them.
+
+## Cite
+
+    M. Machura, Baker's explicit abc conjecture implies that the SKOLEM-tool
+    'New Hard' order-six recurrence has no zeros: a Lean 4 formalization,
+    aiXiv:2612.07002 (2026). https://aixiv.online/abs/2612.07002

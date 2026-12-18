@@ -23,3 +23,6 @@ Baker's conjecture to the formalized hypothesis was checked numerically
 is claimed. Negative results along the way (recorded in the research
 repository): Schanuel-based methods give nothing new for this instance;
 tower-type explicit abc constants cannot reach the computable range.
+
+Code: branch `new-hard-baker-conditional` of https://github.com/Proszeopomoc/skolem-order6-lean, folder `new-hard-baker-conditional/`.
+Published: aiXiv:2612.07002, https://aixiv.online/abs/2612.07002 (18 Dec 2026, CC BY 4.0, AI label ai-derived).
