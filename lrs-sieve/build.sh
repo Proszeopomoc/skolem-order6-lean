@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the checker library and verify every certificate in lean/certs.
 # Needs Lean 4.34.1 (no Mathlib) on PATH.  About 1 min per 64-bit and
-# 5.5 min per 128-bit certificate of order six; peak memory about 2.2 GB.
+# 5.5 min per 128-bit and 33 min per 256-bit certificate of order six;
+# peak memory about 4.2 GB.
 set -euo pipefail
 cd "$(dirname "$0")/lean"
 rm -rf build && mkdir -p build/LrsSieve
