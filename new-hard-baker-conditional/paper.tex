@@ -14,7 +14,7 @@
 SKOLEM-tool ``New Hard'' order-six recurrence has no zeros:\\
 a Lean~4 formalization}
 \author{Micha{\l} Machura}
-\date{18 December 2026 (version 2)}
+\date{18 December 2026 (version 3)}
 
 \begin{document}
 \maketitle
@@ -31,12 +31,12 @@ satisfies $c^9<\rad(abc)^{10}$, then $u(n)\ne 0$ for all $n$. A short
 argument using Robin's bound on $\omega(N)$ shows that Baker's explicit
 $abc$ conjecture implies the hypothesis of (ii). Hence Baker's explicit
 $abc$ conjecture implies that New Hard has no zeros. The result is
-conditional; the unconditional question remains open. The implication from
-Baker's conjecture, together with a computer check that no zero lies below
-$10^{4341328}$, was posted earlier, without formalization, in the public
-repository \texttt{TORNADOG69/skolem-2520}; the contribution of this note is
-the Lean formalization of the lower bound and of the reduction to an $abc$
-inequality.
+conditional; the unconditional question remains open. The reduction behind (ii) was
+formalized by the author in Lean on 13 December 2026, one day before a similar
+unformalized reduction appeared in the public repository
+\texttt{TORNADOG69/skolem-2520}; the step from Baker's conjecture via Robin's
+bound, and a computer check that no zero lies below $10^{4341328}$, appeared
+first in that repository.
 \end{abstract}
 
 \section{Introduction}
@@ -58,19 +58,36 @@ bound. Explicit bounds of tower type, as obtained from the published explicit
 $abc$ statement in the author's repository, do not reach the range that can
 be checked by computation (Remark~\ref{rem:tower}).
 
-\paragraph{Prior work on this instance.} The public GitHub repository
-\texttt{TORNADOG69/skolem-2520} contains, in open pull requests, a computer
-check that New Hard has no zero below $10^{4341328}$ \cite{T12}, a reduction to
-an explicit $abc$ cutoff \cite{T27}, and an argument that Baker's explicit
-$abc$ conjecture, in the form of \cite{LS12} and with Robin's bound, implies
-that New Hard has no zeros \cite{T29} (dated 14 December 2026, four days before
-version~1 of this note). These contributions were not formalized. We learned
-of \cite{T29} only after version~1 appeared, and version~1 did not cite it;
-this version corrects that. Corollary~\ref{cor:baker} below should therefore be
-credited to \cite{T29} as a mathematical statement. What is new here is a
-machine-checked proof: Theorem~\ref{thm:lower} (a weaker range than \cite{T12},
-but checked by the Lean kernel) and Theorem~\ref{thm:cond} (the reduction to
-an $abc$ inequality, checked by the Lean kernel).
+\paragraph{Chronology and prior work.} All times are UTC and are server
+timestamps recorded by GitHub.
+\begin{itemize}
+\item 12 December 2026: \cite{T12} shows that a zero is pinned to a single
+local zero at every prime (at $2$ by a $2$-adic dilation on $n\equiv4\pmod{16}$),
+and a computer check that New Hard has no zero below $10^{4341328}$ is posted in
+\texttt{TORNADOG69/skolem-2520}. Lemma~\ref{lem:digits} below is the $2$-adic
+case of that idea; the author's Lean version dates from 16--17 December.
+\item 13 December 2026, 15:45: the author's Lean development, written with
+ChatGPT, passes in continuous integration \cite{Mac13}. It proves that a zero
+of New Hard yields a coprime triple $a+b=c$ with $c^9>\rad(abc)^{10}$, and
+hence that an $abc$ inequality of this shape excludes all large zeros.
+A Mathlib-based adapter in the same run instantiates the radical interface
+with the natural radical. The same files were pushed to a second repository
+of the author at 21:23 that day.
+\item 14 December 2026: a similar reduction to an explicit $abc$ cutoff,
+without formalization, is posted in \cite{T27}, and the implication
+``Baker's explicit $abc$ conjecture (with Robin's bound) $\Rightarrow$ New
+Hard has no zeros'' is posted in \cite{T29}.
+\item 17 December 2026: the Baker--Robin step enters the author's work, in the
+conversation with Claude described below.
+\item 18 December 2026: version~1 of this note, without \cite{T12,T27,T29};
+versions~2 and~3 add them.
+\end{itemize}
+Accordingly, the reduction to an $abc$ inequality (the content of
+Theorem~\ref{thm:cond}) is the author's own and was formalized first, while
+Corollary~\ref{cor:baker} as a mathematical statement should be credited to
+\cite{T29}. Theorem~\ref{thm:lower} covers a far smaller range than \cite{T12}
+but is checked by the Lean kernel. The two lines of work ran in parallel on the
+same public instance.
 
 This note concerns the SKOLEM tool's ``New Hard'' order-six example
 \cite{SkolemTool}, with recurrence
@@ -120,7 +137,7 @@ fast exponentiation, and define the candidate digits
 d(0)=0,\qquad d(k+1)=F\big(D(k+1),\,d(k)\big).
 \]
 
-\begin{lemma}[\texttt{BinaryOrbit.exact\_digits}]\label{lem:digits}
+\begin{lemma}[\texttt{BinaryOrbit.exact\_digits}; $2$-adic case of \cite{T12}]\label{lem:digits}
 If $u(n)=0$ then $n\equiv d(k)\pmod{D(k)}$ for every $k\ge0$.
 \end{lemma}
 
@@ -219,8 +236,10 @@ $76,499,4134,37393,228720,1799543$.
 and \texttt{Quot.sound} for the first two and no axioms for the third.
 A script \texttt{build.sh} rebuilds everything in about 70 seconds.
 Not formalized: the implication from \eqref{eq:baker} to the hypothesis of
-Theorem~\ref{thm:cond} (it uses Robin's theorem), and the instantiation of
-\texttt{RadicalLaws} with the natural radical.
+Theorem~\ref{thm:cond} (it uses Robin's theorem). The instantiation of
+\texttt{RadicalLaws} with the natural radical exists in the author's
+Mathlib-based adapter of 13 December \cite{Mac13}; it is not part of the
+Mathlib-free build described here.
 
 \section{Scope}
 
@@ -237,17 +256,16 @@ threshold $4^{2^{257}}$ in Theorem~\ref{thm:cond} but is not attempted here.
 This work was carried out in interactive conversations between the author and
 AI assistants; no autonomous agent was run unattended. The author directed the
 research, chose the directions to pursue, and checked the results. ChatGPT
-(OpenAI) assisted in earlier stages recorded in the author's repository,
-including the orbital formulation, the zero triple of Section~3 and its Lean
-formalization, and the binary digit argument behind Lemma~\ref{lem:digits}.
-Claude (Anthropic) suggested applying Baker's explicit conjecture together with
-Robin's bound (Section~4), wrote the new Lean files \texttt{LowerBound257.lean}
-and \texttt{BakerConditional.lean}, ran the builds at the author's request, and
-helped draft this note. The same idea had been posted earlier in \cite{T29};
-the author's earlier conversations with ChatGPT had visited that repository,
-so independent discovery is not claimed.
-The author is responsible for all statements. No external peer review is
-claimed.
+(OpenAI) assisted in the stages recorded in the author's repositories,
+including the orbital formulation, the zero triple of Section~3, its Lean
+formalization and the reduction to an $abc$ inequality (13 December), and the
+binary digit argument behind Lemma~\ref{lem:digits}. Claude (Anthropic)
+suggested applying Baker's explicit conjecture together with Robin's bound on
+17 December, after \cite{T29} had appeared, wrote the new Lean files
+\texttt{LowerBound257.lean} and \texttt{BakerConditional.lean}, ran the builds
+at the author's request, reconstructed the chronology above from server
+timestamps, and helped draft this note. The author is responsible for all
+statements. No external peer review is claimed.
 
 \begin{thebibliography}{99}
 \bibitem{Bac25} P.~Bacik, Completing the picture for the Skolem problem on
@@ -291,6 +309,11 @@ integer linear recurrence sequences, research draft, arXiv:2612.20482
 \bibitem{Mac26} M.~Machura, A Lean~4 formalization of the zero-free order-six
 Skolem sequence via discrete orbital axis synchronization, aiXiv 2612.04401
 (2026).
+\bibitem{Mac13} M.~Machura, \texttt{HardABCBridge.lean} and
+\texttt{EffectiveABCAdapter.lean}, repository \texttt{Proszeopomoc/doam-engine},
+commit \texttt{257710b}, GitHub Actions run 49129657622 (13 December 2026,
+15:45 UTC); private at the time of writing, available on request. A copy of
+the bridge is in the public repository of this note.
 \bibitem{T12} TORNADOG69, Pin a zero of the new hard preset at every prime:
 none below $10^{4341328}$, \url{https://github.com/TORNADOG69/skolem-2520/pull/12}
 (open pull request, December 2026).

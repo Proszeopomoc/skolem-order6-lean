@@ -4,9 +4,16 @@ Author: Michał Machura (independent researcher). Developed in interactive
 conversations with AI assistants (ChatGPT, Claude); see process.md.
 Published: aiXiv:2612.07002, https://aixiv.online/abs/2612.07002 (18 Dec 2026, CC BY 4.0, AI label ai-derived).
 
-Prior work: the same conditional statement, without Lean, appeared earlier in
-https://github.com/TORNADOG69/skolem-2520/pull/29 (14 Dec 2026); a computer
-check of no zero below 10^4341328 is in PR #12 there. Paper version 2 credits both.
+Chronology (GitHub server timestamps, UTC; details in paper.pdf, version 3):
+- 12 Dec: TORNADOG69/skolem-2520 PR #12 pins a zero to one local zero per prime
+  (the 2-adic case is our digit lemma) and checks no zero below 10^4341328.
+- 13 Dec 15:45: the author's Lean reduction "zero => coprime triple with
+  c^9 > rad(abc)^10" (HardABCBridge, with a Mathlib radical adapter) passes CI
+  (doam-engine run 49129657622). This is the core of BakerConditional here.
+- 14 Dec: skolem-2520 PR #27 (similar abc reduction, not formalized) and PR #29
+  (Baker's explicit abc + Robin => no zeros, not formalized).
+- 17 Dec: Baker/Robin step enters the author's work (with Claude), then the
+  Lean files of this folder; 18 Dec: aiXiv:2612.07002 v1, v2, v3.
 
 This is a CONDITIONAL result about one specific sequence, not a solution of
 the Skolem problem at order six.
