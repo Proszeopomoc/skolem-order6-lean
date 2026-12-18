@@ -112,9 +112,14 @@ python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
 
 `Survey8_128.main : ∀ n, n < 2^128 → u n ≠ 0`, axioms `[propext, Classical.choice, Quot.sound]`, Lean 4.34.1, 5 min 54 s on a 2-core cloud machine (18 December 2026). The Python sieve also reports no zero below 2^256 (about 2 s). This is a bounded result, far below the survey's numerical 10^1000; its point is independent checking by a proof-assistant kernel.
 
-## Benchmark: the DOAM 4851 sequences
+## Benchmark: the 4851-sequence family
 
-`benchmark/` runs the tool on all 4851 sequences of the DOAM Engine 1.1 benchmark, `u(n) = n + 2Re(c z^n) + 2Re(d w^n)`. DOAM 1.1 classified them as 1758 certified, 366 with a zero, and 2727 unknown.
+`benchmark/` runs the tool on 4851 sequences of the form `u(n) = n + 2Re(c z^n) + 2Re(d w^n)`.
+
+- **Where the family comes from.** It was constructed in the public repository [TORNADOG69/skolem-2520](https://github.com/TORNADOG69/skolem-2520), in pull requests #14 and #18, on the model of the SKOLEM tool's "New Hard" example. Its author states that these are *constructed* sequences, not independently posed open problems.
+- **Prior results on it.** PR #18 proves 2278 of them zero-free for **all** `n`, with p-adic anchor certificates checked by Python, and leaves 2207 open.
+- **The DOAM classification.** DOAM Engine 1.1 re-derived the same list and classified it as 1758 certified, 366 with a zero, and 2727 unknown.
+- **What lrs-sieve adds.** Lean-kernel-checked certificates that exclude zeros below `2^64`, for every sequence of the family. The bound is finite, so this does not settle the open cases for all `n`.
 
 - `dataset_doam4851.py` rebuilds the list and checks it against DOAM's records.
 - `run_shard.py` sieves the sequences and writes and checks the Lean certificates.
@@ -138,4 +143,11 @@ Apache-2.0, see `LICENSE` and `NOTICE`.
 
   This was interactive work, not an unattended agent.
 
-Related publication: aiXiv:2612.07002 (Baker-conditional result for New Hard).
+Related publication: aiXiv:2612.07002, the Lean formalization of the Baker-conditional result for New Hard.
+
+Prior work on New Hard is in the same repository:
+
+- [skolem-2520 PR #29](https://github.com/TORNADOG69/skolem-2520/pull/29) gives the same conditional statement without Lean.
+- [PR #12](https://github.com/TORNADOG69/skolem-2520/pull/12) reports a computer check that there is no zero below 10^4341328.
+
+The Lean bounds here, `2^128` and `2^257`, are far smaller than that, but they are kernel-checked.
