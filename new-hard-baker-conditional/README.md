@@ -4,6 +4,10 @@ Author: Michał Machura (independent researcher). Developed in interactive
 conversations with AI assistants (ChatGPT, Claude); see process.md.
 Published: aiXiv:2612.07002, https://aixiv.online/abs/2612.07002 (18 Dec 2026, CC BY 4.0, AI label ai-derived).
 
+Prior work: the same conditional statement, without Lean, appeared earlier in
+https://github.com/TORNADOG69/skolem-2520/pull/29 (14 Dec 2026); a computer
+check of no zero below 10^4341328 is in PR #12 there. Paper version 2 credits both.
+
 This is a CONDITIONAL result about one specific sequence, not a solution of
 the Skolem problem at order six.
 

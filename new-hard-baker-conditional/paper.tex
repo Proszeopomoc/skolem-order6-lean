@@ -14,7 +14,7 @@
 SKOLEM-tool ``New Hard'' order-six recurrence has no zeros:\\
 a Lean~4 formalization}
 \author{Micha{\l} Machura}
-\date{18 December 2026}
+\date{18 December 2026 (version 2)}
 
 \begin{document}
 \maketitle
@@ -31,7 +31,12 @@ satisfies $c^9<\rad(abc)^{10}$, then $u(n)\ne 0$ for all $n$. A short
 argument using Robin's bound on $\omega(N)$ shows that Baker's explicit
 $abc$ conjecture implies the hypothesis of (ii). Hence Baker's explicit
 $abc$ conjecture implies that New Hard has no zeros. The result is
-conditional; the unconditional question remains open.
+conditional; the unconditional question remains open. The implication from
+Baker's conjecture, together with a computer check that no zero lies below
+$10^{4341328}$, was posted earlier, without formalization, in the public
+repository \texttt{TORNADOG69/skolem-2520}; the contribution of this note is
+the Lean formalization of the lower bound and of the reduction to an $abc$
+inequality.
 \end{abstract}
 
 \section{Introduction}
@@ -52,6 +57,20 @@ and \cite{Draft2612} states that its argument gives no practical running-time
 bound. Explicit bounds of tower type, as obtained from the published explicit
 $abc$ statement in the author's repository, do not reach the range that can
 be checked by computation (Remark~\ref{rem:tower}).
+
+\paragraph{Prior work on this instance.} The public GitHub repository
+\texttt{TORNADOG69/skolem-2520} contains, in open pull requests, a computer
+check that New Hard has no zero below $10^{4341328}$ \cite{T12}, a reduction to
+an explicit $abc$ cutoff \cite{T27}, and an argument that Baker's explicit
+$abc$ conjecture, in the form of \cite{LS12} and with Robin's bound, implies
+that New Hard has no zeros \cite{T29} (dated 14 December 2026, four days before
+version~1 of this note). These contributions were not formalized. We learned
+of \cite{T29} only after version~1 appeared, and version~1 did not cite it;
+this version corrects that. Corollary~\ref{cor:baker} below should therefore be
+credited to \cite{T29} as a mathematical statement. What is new here is a
+machine-checked proof: Theorem~\ref{thm:lower} (a weaker range than \cite{T12},
+but checked by the Lean kernel) and Theorem~\ref{thm:cond} (the reduction to
+an $abc$ inequality, checked by the Lean kernel).
 
 This note concerns the SKOLEM tool's ``New Hard'' order-six example
 \cite{SkolemTool}, with recurrence
@@ -209,7 +228,9 @@ The result is conditional on Baker's explicit $abc$ conjecture, which is open.
 It does not decide the Skolem problem at order six and does not settle New Hard
 unconditionally. It does show that, for this instance, an $abc$ inequality with
 explicit constants of moderate size would close the problem by a finite,
-machine-checked computation.
+machine-checked computation. The range of Theorem~\ref{thm:lower} is far below
+the unformalized bound of \cite{T12}; formalizing that bound would lower the
+threshold $4^{2^{257}}$ in Theorem~\ref{thm:cond} but is not attempted here.
 
 \section*{Use of AI and contributions}
 
@@ -222,8 +243,11 @@ formalization, and the binary digit argument behind Lemma~\ref{lem:digits}.
 Claude (Anthropic) suggested applying Baker's explicit conjecture together with
 Robin's bound (Section~4), wrote the new Lean files \texttt{LowerBound257.lean}
 and \texttt{BakerConditional.lean}, ran the builds at the author's request, and
-helped draft this note. The author is responsible for all statements. No
-external peer review is claimed.
+helped draft this note. The same idea had been posted earlier in \cite{T29};
+the author's earlier conversations with ChatGPT had visited that repository,
+so independent discovery is not claimed.
+The author is responsible for all statements. No external peer review is
+claimed.
 
 \begin{thebibliography}{99}
 \bibitem{Bac25} P.~Bacik, Completing the picture for the Skolem problem on
@@ -267,5 +291,14 @@ integer linear recurrence sequences, research draft, arXiv:2612.20482
 \bibitem{Mac26} M.~Machura, A Lean~4 formalization of the zero-free order-six
 Skolem sequence via discrete orbital axis synchronization, aiXiv 2612.04401
 (2026).
+\bibitem{T12} TORNADOG69, Pin a zero of the new hard preset at every prime:
+none below $10^{4341328}$, \url{https://github.com/TORNADOG69/skolem-2520/pull/12}
+(open pull request, December 2026).
+\bibitem{T27} TORNADOG69, Reduce the hard Skolem preset to an explicit
+effective-abc cutoff, \url{https://github.com/TORNADOG69/skolem-2520/pull/27}
+(open pull request, December 2026).
+\bibitem{T29} TORNADOG69, Hard preset has no zero under Baker's explicit abc
+conjecture, \url{https://github.com/TORNADOG69/skolem-2520/pull/29}
+(open pull request, 14 December 2026).
 \end{thebibliography}
 \end{document}
