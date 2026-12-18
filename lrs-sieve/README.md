@@ -112,6 +112,18 @@ python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
 
 `Survey8_128.main : ∀ n, n < 2^128 → u n ≠ 0`, axioms `[propext, Classical.choice, Quot.sound]`, Lean 4.34.1, 5 min 54 s on a 2-core cloud machine (18 December 2026). The Python sieve also reports no zero below 2^256 (about 2 s). This is a bounded result, far below the survey's numerical 10^1000; its point is independent checking by a proof-assistant kernel.
 
+## Multi-prime certificates: New Hard has no zero below 10^10000 (Lean-checked)
+
+`LrsSieve/SieveCRT.lean` generalizes the checker. Each step may use any prime or prime power `q` and any period `L` that divides the current modulus. It needs only the sequence `w` itself to be `L`-periodic mod `q`, which it checks on `deg Q` consecutive values. Step by step, the Chinese remainder theorem pins a zero to a single residue.
+
+This is the local-zero pinning of [skolem-2520 PR #12](https://github.com/TORNADOG69/skolem-2520/pull/12), now with a kernel-checked certificate.
+
+- **Compact certificates.** One certificate stores only the final candidate and moduli at checkpoints. `python/crt_sieve.py` (`certify_ck`) writes it as modules that build in parallel.
+- **New Hard, below 10^1000.** `split/NewHardE1000c`: 274 steps, checked in about 1 min.
+- **New Hard, below 10^10000.** `split/NewHardE10000`: 2564 steps over primes up to 2·10^5. It is checked in about 28 min on 2 cores. `main : ∀ n, n < 10^10000 → u n ≠ 0`, standard axioms only. Rebuild with `./build_split.sh NewHardE10000`.
+
+PR #12's unformalized bound, 10^4341328, is far larger. What is new here is the kernel check.
+
 ## Benchmark: the 4851-sequence family
 
 `benchmark/` runs the tool on 4851 sequences of the form `u(n) = n + 2Re(c z^n) + 2Re(d w^n)`.
