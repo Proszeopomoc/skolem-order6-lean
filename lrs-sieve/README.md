@@ -66,8 +66,10 @@ python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
 | `Fam1_0` | family member `m + 65·S(m)` | no zero below 2^64 | ≈ 1 min |
 | `Planted195` | family member shifted to vanish at 195 | the only zero below 2^64 is 195 | ≈ 1 min |
 | `Order3` | `u(n) = n − 7 + 3·2^n` | the only zero below 2^64 is 1 | ≈ 5 s |
+| `Survey8_128` | order-6 sequence (8)/(13) of the 2026 Skolem/Positivity survey | **no zero below 2^128** | ≈ 6 min |
+| `Survey8_64` | the same | no zero below 2^64 | ≈ 1.4 min |
 
-`build.sh` checks all six in about 45 minutes; without `NewHard256` it takes about 9.
+`build.sh` checks all eight in about 53 minutes; without `NewHard256` it takes about 17.
 
 All `main` theorems depend only on `[propext, Classical.choice, Quot.sound]`.
 
@@ -88,6 +90,27 @@ p-adic arguments for zeros of linear recurrences are classical: Skolem, Mahler a
 - the generic "digit sieve" for recurrences with a linear term.
 
 We have not done a literature search that would justify calling this new. Please check before citing it as such.
+
+## An open instance from the 2026 survey
+
+Bacik, Karimov, Luca, Nieuwveld, Ouaknine, Purser and Worrell, *A Survey of the Skolem and Positivity Problems for Linear Recurrence Sequences* (26 July 2026), equations (8) and (13), list as central open problem 2 the order-six sequence
+
+```
+u(n) = 2(-4+7i)^n + 2(-4-7i)^n + 4(8+i)^n + 4(8-i)^n + n
+     = 12, 49, 374, 6003, 21520, 150773, ...
+```
+
+It has the same recurrence as New Hard and different initial values. It has zeros modulo every m >= 2 (their Proposition 53), so no modular certificate exists. The survey certifies zero-freeness up to 10^1000 with the SKOLEM tool's p-adic method (17-adic zeros); the unbounded question is open.
+
+Here the 29-adic digit sieve (p = 29, L0 = 14; all 14 residue classes survive every level and end above the bound) gives a kernel-checked certificate:
+
+```
+python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
+    --init 12,49,374,6003,21520,150773 --bits 128 \
+    --lean lean/certs/Survey8_128.lean --name Survey8_128
+```
+
+`Survey8_128.main : ∀ n, n < 2^128 → u n ≠ 0`, axioms `[propext, Classical.choice, Quot.sound]`, Lean 4.34.1, 5 min 54 s on a 2-core cloud machine (18 December 2026). The Python sieve also reports no zero below 2^256 (about 2 s). This is a bounded result, far below the survey's numerical 10^1000; its point is independent checking by a proof-assistant kernel.
 
 ## Benchmark: the DOAM 4851 sequences
 
