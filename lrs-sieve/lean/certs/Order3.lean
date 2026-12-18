@@ -10,6 +10,9 @@ namespace Order3
 open LrsSieve
 set_option maxRecDepth 100000
 
+def chain_0 : List Nat := [2, 8, 44, 98, 98, 98, 3014, 3014, 16136, 16136, 16136, 16136, 2141900, 2141900, 2141900, 2141900, 174328784, 174328784, 949169762, 949169762, 14896307366, 14896307366, 77658426584, 454231141892, 1583949287816, 4973103725588, 4973103725588, 4973103725588, 4973103725588, 142233858455354, 142233858455354, 1377580651023248, 8789661406430612, 8789661406430612, 75498388205096888, 275624568601095716, 575813839195093958, 1476381650977088684, 1476381650977088684, 9581491957015041218, 33896822875128898820]
+def chain_1 : List Nat := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
 def cert : Cert where
   P := [-2, 5, -4, 1]
   init := [-4, 0, 6]
@@ -62,8 +65,8 @@ def cert : Cert where
     ⟨8105110306037952534, 12157665459056928801, 6078832729528464401⟩,
     ⟨24315330918113857602, 36472996377170786403, 18236498188585393202⟩]
   classes := [
-    ([2, 8, 44, 98, 98, 98, 3014, 3014, 16136, 16136, 16136, 16136, 2141900, 2141900, 2141900, 2141900, 174328784, 174328784, 949169762, 949169762, 14896307366, 14896307366, 77658426584, 454231141892, 1583949287816, 4973103725588, 4973103725588, 4973103725588, 4973103725588, 142233858455354, 142233858455354, 1377580651023248, 8789661406430612, 8789661406430612, 75498388205096888, 275624568601095716, 575813839195093958, 1476381650977088684, 1476381650977088684, 9581491957015041218, 33896822875128898820], false),
-    ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], false)]
+    (chain_0, false),
+    (chain_1, false)]
   zeros := [1]
 
 theorem hdr : header cert = true := by decide +kernel
@@ -157,8 +160,194 @@ theorem levs : ∀ lv ∈ cert.levels, levelOK cert lv = true :=
     | 40, _ => exact lev_40
     | _+41, h => simp only [cert, List.length_cons, List.length_nil] at h; omega)
 
-theorem cls_0 : walk cert (L0 cert) 0 cert.levels (cert.classes.getD 0 ([], false)).1 (cert.classes.getD 0 ([], false)).2 = true := by decide +kernel
-theorem cls_1 : walk cert (L0 cert) 1 cert.levels (cert.classes.getD 1 ([], false)).1 (cert.classes.getD 1 ([], false)).2 = true := by decide +kernel
+theorem st_0_0 : stepOK cert (cert.levels.getD 0 dfl) (Lat (L0 cert) cert.levels 0) (cat 0 chain_0 0) (chain_0.getD 0 0) = true := by decide +kernel
+theorem st_0_1 : stepOK cert (cert.levels.getD 1 dfl) (Lat (L0 cert) cert.levels 1) (cat 0 chain_0 1) (chain_0.getD 1 0) = true := by decide +kernel
+theorem st_0_2 : stepOK cert (cert.levels.getD 2 dfl) (Lat (L0 cert) cert.levels 2) (cat 0 chain_0 2) (chain_0.getD 2 0) = true := by decide +kernel
+theorem st_0_3 : stepOK cert (cert.levels.getD 3 dfl) (Lat (L0 cert) cert.levels 3) (cat 0 chain_0 3) (chain_0.getD 3 0) = true := by decide +kernel
+theorem st_0_4 : stepOK cert (cert.levels.getD 4 dfl) (Lat (L0 cert) cert.levels 4) (cat 0 chain_0 4) (chain_0.getD 4 0) = true := by decide +kernel
+theorem st_0_5 : stepOK cert (cert.levels.getD 5 dfl) (Lat (L0 cert) cert.levels 5) (cat 0 chain_0 5) (chain_0.getD 5 0) = true := by decide +kernel
+theorem st_0_6 : stepOK cert (cert.levels.getD 6 dfl) (Lat (L0 cert) cert.levels 6) (cat 0 chain_0 6) (chain_0.getD 6 0) = true := by decide +kernel
+theorem st_0_7 : stepOK cert (cert.levels.getD 7 dfl) (Lat (L0 cert) cert.levels 7) (cat 0 chain_0 7) (chain_0.getD 7 0) = true := by decide +kernel
+theorem st_0_8 : stepOK cert (cert.levels.getD 8 dfl) (Lat (L0 cert) cert.levels 8) (cat 0 chain_0 8) (chain_0.getD 8 0) = true := by decide +kernel
+theorem st_0_9 : stepOK cert (cert.levels.getD 9 dfl) (Lat (L0 cert) cert.levels 9) (cat 0 chain_0 9) (chain_0.getD 9 0) = true := by decide +kernel
+theorem st_0_10 : stepOK cert (cert.levels.getD 10 dfl) (Lat (L0 cert) cert.levels 10) (cat 0 chain_0 10) (chain_0.getD 10 0) = true := by decide +kernel
+theorem st_0_11 : stepOK cert (cert.levels.getD 11 dfl) (Lat (L0 cert) cert.levels 11) (cat 0 chain_0 11) (chain_0.getD 11 0) = true := by decide +kernel
+theorem st_0_12 : stepOK cert (cert.levels.getD 12 dfl) (Lat (L0 cert) cert.levels 12) (cat 0 chain_0 12) (chain_0.getD 12 0) = true := by decide +kernel
+theorem st_0_13 : stepOK cert (cert.levels.getD 13 dfl) (Lat (L0 cert) cert.levels 13) (cat 0 chain_0 13) (chain_0.getD 13 0) = true := by decide +kernel
+theorem st_0_14 : stepOK cert (cert.levels.getD 14 dfl) (Lat (L0 cert) cert.levels 14) (cat 0 chain_0 14) (chain_0.getD 14 0) = true := by decide +kernel
+theorem st_0_15 : stepOK cert (cert.levels.getD 15 dfl) (Lat (L0 cert) cert.levels 15) (cat 0 chain_0 15) (chain_0.getD 15 0) = true := by decide +kernel
+theorem st_0_16 : stepOK cert (cert.levels.getD 16 dfl) (Lat (L0 cert) cert.levels 16) (cat 0 chain_0 16) (chain_0.getD 16 0) = true := by decide +kernel
+theorem st_0_17 : stepOK cert (cert.levels.getD 17 dfl) (Lat (L0 cert) cert.levels 17) (cat 0 chain_0 17) (chain_0.getD 17 0) = true := by decide +kernel
+theorem st_0_18 : stepOK cert (cert.levels.getD 18 dfl) (Lat (L0 cert) cert.levels 18) (cat 0 chain_0 18) (chain_0.getD 18 0) = true := by decide +kernel
+theorem st_0_19 : stepOK cert (cert.levels.getD 19 dfl) (Lat (L0 cert) cert.levels 19) (cat 0 chain_0 19) (chain_0.getD 19 0) = true := by decide +kernel
+theorem st_0_20 : stepOK cert (cert.levels.getD 20 dfl) (Lat (L0 cert) cert.levels 20) (cat 0 chain_0 20) (chain_0.getD 20 0) = true := by decide +kernel
+theorem st_0_21 : stepOK cert (cert.levels.getD 21 dfl) (Lat (L0 cert) cert.levels 21) (cat 0 chain_0 21) (chain_0.getD 21 0) = true := by decide +kernel
+theorem st_0_22 : stepOK cert (cert.levels.getD 22 dfl) (Lat (L0 cert) cert.levels 22) (cat 0 chain_0 22) (chain_0.getD 22 0) = true := by decide +kernel
+theorem st_0_23 : stepOK cert (cert.levels.getD 23 dfl) (Lat (L0 cert) cert.levels 23) (cat 0 chain_0 23) (chain_0.getD 23 0) = true := by decide +kernel
+theorem st_0_24 : stepOK cert (cert.levels.getD 24 dfl) (Lat (L0 cert) cert.levels 24) (cat 0 chain_0 24) (chain_0.getD 24 0) = true := by decide +kernel
+theorem st_0_25 : stepOK cert (cert.levels.getD 25 dfl) (Lat (L0 cert) cert.levels 25) (cat 0 chain_0 25) (chain_0.getD 25 0) = true := by decide +kernel
+theorem st_0_26 : stepOK cert (cert.levels.getD 26 dfl) (Lat (L0 cert) cert.levels 26) (cat 0 chain_0 26) (chain_0.getD 26 0) = true := by decide +kernel
+theorem st_0_27 : stepOK cert (cert.levels.getD 27 dfl) (Lat (L0 cert) cert.levels 27) (cat 0 chain_0 27) (chain_0.getD 27 0) = true := by decide +kernel
+theorem st_0_28 : stepOK cert (cert.levels.getD 28 dfl) (Lat (L0 cert) cert.levels 28) (cat 0 chain_0 28) (chain_0.getD 28 0) = true := by decide +kernel
+theorem st_0_29 : stepOK cert (cert.levels.getD 29 dfl) (Lat (L0 cert) cert.levels 29) (cat 0 chain_0 29) (chain_0.getD 29 0) = true := by decide +kernel
+theorem st_0_30 : stepOK cert (cert.levels.getD 30 dfl) (Lat (L0 cert) cert.levels 30) (cat 0 chain_0 30) (chain_0.getD 30 0) = true := by decide +kernel
+theorem st_0_31 : stepOK cert (cert.levels.getD 31 dfl) (Lat (L0 cert) cert.levels 31) (cat 0 chain_0 31) (chain_0.getD 31 0) = true := by decide +kernel
+theorem st_0_32 : stepOK cert (cert.levels.getD 32 dfl) (Lat (L0 cert) cert.levels 32) (cat 0 chain_0 32) (chain_0.getD 32 0) = true := by decide +kernel
+theorem st_0_33 : stepOK cert (cert.levels.getD 33 dfl) (Lat (L0 cert) cert.levels 33) (cat 0 chain_0 33) (chain_0.getD 33 0) = true := by decide +kernel
+theorem st_0_34 : stepOK cert (cert.levels.getD 34 dfl) (Lat (L0 cert) cert.levels 34) (cat 0 chain_0 34) (chain_0.getD 34 0) = true := by decide +kernel
+theorem st_0_35 : stepOK cert (cert.levels.getD 35 dfl) (Lat (L0 cert) cert.levels 35) (cat 0 chain_0 35) (chain_0.getD 35 0) = true := by decide +kernel
+theorem st_0_36 : stepOK cert (cert.levels.getD 36 dfl) (Lat (L0 cert) cert.levels 36) (cat 0 chain_0 36) (chain_0.getD 36 0) = true := by decide +kernel
+theorem st_0_37 : stepOK cert (cert.levels.getD 37 dfl) (Lat (L0 cert) cert.levels 37) (cat 0 chain_0 37) (chain_0.getD 37 0) = true := by decide +kernel
+theorem st_0_38 : stepOK cert (cert.levels.getD 38 dfl) (Lat (L0 cert) cert.levels 38) (cat 0 chain_0 38) (chain_0.getD 38 0) = true := by decide +kernel
+theorem st_0_39 : stepOK cert (cert.levels.getD 39 dfl) (Lat (L0 cert) cert.levels 39) (cat 0 chain_0 39) (chain_0.getD 39 0) = true := by decide +kernel
+theorem st_0_40 : stepOK cert (cert.levels.getD 40 dfl) (Lat (L0 cert) cert.levels 40) (cat 0 chain_0 40) (chain_0.getD 40 0) = true := by decide +kernel
+
+theorem en_0 : walk cert (Lat (L0 cert) cert.levels 41) (cat 0 chain_0 41)
+    (cert.levels.drop 41) [] false = true := by decide +kernel
+
+theorem cls_0 : walk cert (L0 cert) 0 cert.levels (cert.classes.getD 0 ([], false)).1
+    (cert.classes.getD 0 ([], false)).2 = true := by
+  show walk cert (L0 cert) 0 cert.levels chain_0 false = true
+  apply walk_of_steps cert false chain_0 cert.levels (L0 cert) 0 (by decide +kernel)
+  · intro k hk
+    match k, hk with
+      | 0, _ => exact st_0_0
+      | 1, _ => exact st_0_1
+      | 2, _ => exact st_0_2
+      | 3, _ => exact st_0_3
+      | 4, _ => exact st_0_4
+      | 5, _ => exact st_0_5
+      | 6, _ => exact st_0_6
+      | 7, _ => exact st_0_7
+      | 8, _ => exact st_0_8
+      | 9, _ => exact st_0_9
+      | 10, _ => exact st_0_10
+      | 11, _ => exact st_0_11
+      | 12, _ => exact st_0_12
+      | 13, _ => exact st_0_13
+      | 14, _ => exact st_0_14
+      | 15, _ => exact st_0_15
+      | 16, _ => exact st_0_16
+      | 17, _ => exact st_0_17
+      | 18, _ => exact st_0_18
+      | 19, _ => exact st_0_19
+      | 20, _ => exact st_0_20
+      | 21, _ => exact st_0_21
+      | 22, _ => exact st_0_22
+      | 23, _ => exact st_0_23
+      | 24, _ => exact st_0_24
+      | 25, _ => exact st_0_25
+      | 26, _ => exact st_0_26
+      | 27, _ => exact st_0_27
+      | 28, _ => exact st_0_28
+      | 29, _ => exact st_0_29
+      | 30, _ => exact st_0_30
+      | 31, _ => exact st_0_31
+      | 32, _ => exact st_0_32
+      | 33, _ => exact st_0_33
+      | 34, _ => exact st_0_34
+      | 35, _ => exact st_0_35
+      | 36, _ => exact st_0_36
+      | 37, _ => exact st_0_37
+      | 38, _ => exact st_0_38
+      | 39, _ => exact st_0_39
+      | 40, _ => exact st_0_40
+      | _+41, h => simp only [chain_0, List.length_cons, List.length_nil] at h; omega
+  · exact en_0
+
+theorem st_1_0 : stepOK cert (cert.levels.getD 0 dfl) (Lat (L0 cert) cert.levels 0) (cat 1 chain_1 0) (chain_1.getD 0 0) = true := by decide +kernel
+theorem st_1_1 : stepOK cert (cert.levels.getD 1 dfl) (Lat (L0 cert) cert.levels 1) (cat 1 chain_1 1) (chain_1.getD 1 0) = true := by decide +kernel
+theorem st_1_2 : stepOK cert (cert.levels.getD 2 dfl) (Lat (L0 cert) cert.levels 2) (cat 1 chain_1 2) (chain_1.getD 2 0) = true := by decide +kernel
+theorem st_1_3 : stepOK cert (cert.levels.getD 3 dfl) (Lat (L0 cert) cert.levels 3) (cat 1 chain_1 3) (chain_1.getD 3 0) = true := by decide +kernel
+theorem st_1_4 : stepOK cert (cert.levels.getD 4 dfl) (Lat (L0 cert) cert.levels 4) (cat 1 chain_1 4) (chain_1.getD 4 0) = true := by decide +kernel
+theorem st_1_5 : stepOK cert (cert.levels.getD 5 dfl) (Lat (L0 cert) cert.levels 5) (cat 1 chain_1 5) (chain_1.getD 5 0) = true := by decide +kernel
+theorem st_1_6 : stepOK cert (cert.levels.getD 6 dfl) (Lat (L0 cert) cert.levels 6) (cat 1 chain_1 6) (chain_1.getD 6 0) = true := by decide +kernel
+theorem st_1_7 : stepOK cert (cert.levels.getD 7 dfl) (Lat (L0 cert) cert.levels 7) (cat 1 chain_1 7) (chain_1.getD 7 0) = true := by decide +kernel
+theorem st_1_8 : stepOK cert (cert.levels.getD 8 dfl) (Lat (L0 cert) cert.levels 8) (cat 1 chain_1 8) (chain_1.getD 8 0) = true := by decide +kernel
+theorem st_1_9 : stepOK cert (cert.levels.getD 9 dfl) (Lat (L0 cert) cert.levels 9) (cat 1 chain_1 9) (chain_1.getD 9 0) = true := by decide +kernel
+theorem st_1_10 : stepOK cert (cert.levels.getD 10 dfl) (Lat (L0 cert) cert.levels 10) (cat 1 chain_1 10) (chain_1.getD 10 0) = true := by decide +kernel
+theorem st_1_11 : stepOK cert (cert.levels.getD 11 dfl) (Lat (L0 cert) cert.levels 11) (cat 1 chain_1 11) (chain_1.getD 11 0) = true := by decide +kernel
+theorem st_1_12 : stepOK cert (cert.levels.getD 12 dfl) (Lat (L0 cert) cert.levels 12) (cat 1 chain_1 12) (chain_1.getD 12 0) = true := by decide +kernel
+theorem st_1_13 : stepOK cert (cert.levels.getD 13 dfl) (Lat (L0 cert) cert.levels 13) (cat 1 chain_1 13) (chain_1.getD 13 0) = true := by decide +kernel
+theorem st_1_14 : stepOK cert (cert.levels.getD 14 dfl) (Lat (L0 cert) cert.levels 14) (cat 1 chain_1 14) (chain_1.getD 14 0) = true := by decide +kernel
+theorem st_1_15 : stepOK cert (cert.levels.getD 15 dfl) (Lat (L0 cert) cert.levels 15) (cat 1 chain_1 15) (chain_1.getD 15 0) = true := by decide +kernel
+theorem st_1_16 : stepOK cert (cert.levels.getD 16 dfl) (Lat (L0 cert) cert.levels 16) (cat 1 chain_1 16) (chain_1.getD 16 0) = true := by decide +kernel
+theorem st_1_17 : stepOK cert (cert.levels.getD 17 dfl) (Lat (L0 cert) cert.levels 17) (cat 1 chain_1 17) (chain_1.getD 17 0) = true := by decide +kernel
+theorem st_1_18 : stepOK cert (cert.levels.getD 18 dfl) (Lat (L0 cert) cert.levels 18) (cat 1 chain_1 18) (chain_1.getD 18 0) = true := by decide +kernel
+theorem st_1_19 : stepOK cert (cert.levels.getD 19 dfl) (Lat (L0 cert) cert.levels 19) (cat 1 chain_1 19) (chain_1.getD 19 0) = true := by decide +kernel
+theorem st_1_20 : stepOK cert (cert.levels.getD 20 dfl) (Lat (L0 cert) cert.levels 20) (cat 1 chain_1 20) (chain_1.getD 20 0) = true := by decide +kernel
+theorem st_1_21 : stepOK cert (cert.levels.getD 21 dfl) (Lat (L0 cert) cert.levels 21) (cat 1 chain_1 21) (chain_1.getD 21 0) = true := by decide +kernel
+theorem st_1_22 : stepOK cert (cert.levels.getD 22 dfl) (Lat (L0 cert) cert.levels 22) (cat 1 chain_1 22) (chain_1.getD 22 0) = true := by decide +kernel
+theorem st_1_23 : stepOK cert (cert.levels.getD 23 dfl) (Lat (L0 cert) cert.levels 23) (cat 1 chain_1 23) (chain_1.getD 23 0) = true := by decide +kernel
+theorem st_1_24 : stepOK cert (cert.levels.getD 24 dfl) (Lat (L0 cert) cert.levels 24) (cat 1 chain_1 24) (chain_1.getD 24 0) = true := by decide +kernel
+theorem st_1_25 : stepOK cert (cert.levels.getD 25 dfl) (Lat (L0 cert) cert.levels 25) (cat 1 chain_1 25) (chain_1.getD 25 0) = true := by decide +kernel
+theorem st_1_26 : stepOK cert (cert.levels.getD 26 dfl) (Lat (L0 cert) cert.levels 26) (cat 1 chain_1 26) (chain_1.getD 26 0) = true := by decide +kernel
+theorem st_1_27 : stepOK cert (cert.levels.getD 27 dfl) (Lat (L0 cert) cert.levels 27) (cat 1 chain_1 27) (chain_1.getD 27 0) = true := by decide +kernel
+theorem st_1_28 : stepOK cert (cert.levels.getD 28 dfl) (Lat (L0 cert) cert.levels 28) (cat 1 chain_1 28) (chain_1.getD 28 0) = true := by decide +kernel
+theorem st_1_29 : stepOK cert (cert.levels.getD 29 dfl) (Lat (L0 cert) cert.levels 29) (cat 1 chain_1 29) (chain_1.getD 29 0) = true := by decide +kernel
+theorem st_1_30 : stepOK cert (cert.levels.getD 30 dfl) (Lat (L0 cert) cert.levels 30) (cat 1 chain_1 30) (chain_1.getD 30 0) = true := by decide +kernel
+theorem st_1_31 : stepOK cert (cert.levels.getD 31 dfl) (Lat (L0 cert) cert.levels 31) (cat 1 chain_1 31) (chain_1.getD 31 0) = true := by decide +kernel
+theorem st_1_32 : stepOK cert (cert.levels.getD 32 dfl) (Lat (L0 cert) cert.levels 32) (cat 1 chain_1 32) (chain_1.getD 32 0) = true := by decide +kernel
+theorem st_1_33 : stepOK cert (cert.levels.getD 33 dfl) (Lat (L0 cert) cert.levels 33) (cat 1 chain_1 33) (chain_1.getD 33 0) = true := by decide +kernel
+theorem st_1_34 : stepOK cert (cert.levels.getD 34 dfl) (Lat (L0 cert) cert.levels 34) (cat 1 chain_1 34) (chain_1.getD 34 0) = true := by decide +kernel
+theorem st_1_35 : stepOK cert (cert.levels.getD 35 dfl) (Lat (L0 cert) cert.levels 35) (cat 1 chain_1 35) (chain_1.getD 35 0) = true := by decide +kernel
+theorem st_1_36 : stepOK cert (cert.levels.getD 36 dfl) (Lat (L0 cert) cert.levels 36) (cat 1 chain_1 36) (chain_1.getD 36 0) = true := by decide +kernel
+theorem st_1_37 : stepOK cert (cert.levels.getD 37 dfl) (Lat (L0 cert) cert.levels 37) (cat 1 chain_1 37) (chain_1.getD 37 0) = true := by decide +kernel
+theorem st_1_38 : stepOK cert (cert.levels.getD 38 dfl) (Lat (L0 cert) cert.levels 38) (cat 1 chain_1 38) (chain_1.getD 38 0) = true := by decide +kernel
+theorem st_1_39 : stepOK cert (cert.levels.getD 39 dfl) (Lat (L0 cert) cert.levels 39) (cat 1 chain_1 39) (chain_1.getD 39 0) = true := by decide +kernel
+
+theorem en_1 : walk cert (Lat (L0 cert) cert.levels 40) (cat 1 chain_1 40)
+    (cert.levels.drop 40) [] false = true := by decide +kernel
+
+theorem cls_1 : walk cert (L0 cert) 1 cert.levels (cert.classes.getD 1 ([], false)).1
+    (cert.classes.getD 1 ([], false)).2 = true := by
+  show walk cert (L0 cert) 1 cert.levels chain_1 false = true
+  apply walk_of_steps cert false chain_1 cert.levels (L0 cert) 1 (by decide +kernel)
+  · intro k hk
+    match k, hk with
+      | 0, _ => exact st_1_0
+      | 1, _ => exact st_1_1
+      | 2, _ => exact st_1_2
+      | 3, _ => exact st_1_3
+      | 4, _ => exact st_1_4
+      | 5, _ => exact st_1_5
+      | 6, _ => exact st_1_6
+      | 7, _ => exact st_1_7
+      | 8, _ => exact st_1_8
+      | 9, _ => exact st_1_9
+      | 10, _ => exact st_1_10
+      | 11, _ => exact st_1_11
+      | 12, _ => exact st_1_12
+      | 13, _ => exact st_1_13
+      | 14, _ => exact st_1_14
+      | 15, _ => exact st_1_15
+      | 16, _ => exact st_1_16
+      | 17, _ => exact st_1_17
+      | 18, _ => exact st_1_18
+      | 19, _ => exact st_1_19
+      | 20, _ => exact st_1_20
+      | 21, _ => exact st_1_21
+      | 22, _ => exact st_1_22
+      | 23, _ => exact st_1_23
+      | 24, _ => exact st_1_24
+      | 25, _ => exact st_1_25
+      | 26, _ => exact st_1_26
+      | 27, _ => exact st_1_27
+      | 28, _ => exact st_1_28
+      | 29, _ => exact st_1_29
+      | 30, _ => exact st_1_30
+      | 31, _ => exact st_1_31
+      | 32, _ => exact st_1_32
+      | 33, _ => exact st_1_33
+      | 34, _ => exact st_1_34
+      | 35, _ => exact st_1_35
+      | 36, _ => exact st_1_36
+      | 37, _ => exact st_1_37
+      | 38, _ => exact st_1_38
+      | 39, _ => exact st_1_39
+      | _+40, h => simp only [chain_1, List.length_cons, List.length_nil] at h; omega
+  · exact en_1
+
 
 theorem cls : ∀ i, i < cert.classes.length →
     walk cert (L0 cert) i cert.levels (cert.classes.getD i ([], false)).1

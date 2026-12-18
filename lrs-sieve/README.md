@@ -13,14 +13,14 @@ The checked statement is
 
 This holds for every sequence `u` that satisfies the recurrence with the given initial values.
 
-*Polski skrót:* narzędzie dla rekurencji liniowej z członem `a·n` znajduje wszystkie zera poniżej 2^64 metodą sita p-adycznych cyfr. Wydaje też certyfikat Lean, który jądro Lean sprawdza w około minutę. To uogólnienie metody cyfr binarnych z dowodu „New Hard” na dowolne takie rekurencje.
+*Polski skrót:* narzędzie dla rekurencji liniowej z członem `a·n` znajduje wszystkie zera poniżej 2^64 lub 2^128 metodą sita p-adycznych cyfr. Wydaje też certyfikat Lean, który jądro Lean sprawdza w około minutę. To uogólnienie metody cyfr binarnych z dowodu „New Hard” na dowolne takie rekurencje.
 
 ## Scope
 
 - **Supported recurrences.** The characteristic polynomial must have the root 1 with multiplicity exactly 2. Then the sequence can be written as `m·u(n) = a·n + b + w(n)`, where `Q(E) w = 0`, `P = (x-1)^2 Q` and `a ≠ 0`. Examples are the SKOLEM-tool "New Hard" order-six recurrence and its Frobenius-descent family `m + 65^c S(m+d)`.
 - **What the result is.** It is a bounded result: it is not a solution of the Skolem problem, and it says nothing about `n ≥ 2^B`.
 - **When the tool gives up.** It needs a small prime `p` for which the level chain below works. It searches the primes below 60 and reports failure if none works.
-- **Larger bounds.** The Python sieve handles `B = 256` in seconds. The Lean check of a 128-bit certificate of order six currently needs more than 4 GB of memory, so 64 bits is the default until the kernel evaluation is made leaner.
+- **Larger bounds.** The Python sieve handles `B = 256` in seconds. In Lean, `B = 128` is checked (New Hard: about 5.5 minutes, 2.2 GB). Larger `B` should work the same way but has not been tested.
 
 ## Method
 
@@ -43,7 +43,7 @@ All of these steps are plain congruence arithmetic, so a computer can check them
 | `Power.lean` | `xpow` computes `X^e mod (Q, q)` by square-and-multiply with structural recursion. `xpow_rep` proves the meaning: `q ∣ s(n+e) - ap R s n` for every solution `s` of `Q`. `period` derives the periodicity mod `q`. |
 | `Sieve.lean` | The certificate format `Cert`, the `Bool` checker, and `sound` / `sound_of`: if the checker accepts, every zero below `N` is listed. |
 
-The checker is proven sound once. For a concrete recurrence the kernel only evaluates the checker (`decide +kernel`). The generated certificate splits that work into one declaration per level and per residue class, which keeps memory bounded.
+The checker is proven sound once. For a concrete recurrence the kernel only evaluates the checker (`decide +kernel`). The generated certificate splits that work into one declaration per level and one per step of each residue class, using `walk_of_steps`. The kernel discards its cache between declarations, so memory stays bounded and 128-bit certificates fit in about 2 GB.
 
 ## Usage
 
@@ -60,10 +60,13 @@ python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
 
 | Certificate | Recurrence | Result | Kernel time |
 |---|---|---|---|
-| `NewHard64` | SKOLEM-tool "New Hard", order 6 | no zero below 2^64 | ≈ 80 s, 1.6 GB |
-| `Fam1_0` | family member `m + 65·S(m)` | no zero below 2^64 | ≈ 80 s |
-| `Planted195` | family member shifted to vanish at 195 | the only zero below 2^64 is 195 | ≈ 80 s |
-| `Order3` | `u(n) = n − 7 + 3·2^n` | the only zero below 2^64 is 1 | ≈ 15 s |
+| `NewHard128` | SKOLEM-tool "New Hard", order 6 | **no zero below 2^128** | ≈ 5.5 min, 2.2 GB |
+| `NewHard64` | the same | no zero below 2^64 | ≈ 1 min |
+| `Fam1_0` | family member `m + 65·S(m)` | no zero below 2^64 | ≈ 1 min |
+| `Planted195` | family member shifted to vanish at 195 | the only zero below 2^64 is 195 | ≈ 1 min |
+| `Order3` | `u(n) = n − 7 + 3·2^n` | the only zero below 2^64 is 1 | ≈ 5 s |
+
+`build.sh` checks all five in about 9 minutes.
 
 All `main` theorems depend only on `[propext, Classical.choice, Quot.sound]`.
 

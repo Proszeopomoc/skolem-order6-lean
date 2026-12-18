@@ -345,4 +345,66 @@ theorem all_of_getD {α : Type} (l : List α) (d : α) (P : α → Bool)
   have e : l.getD k d = l[k] := by simp [List.getD, List.getElem?_eq_getElem hk]
   rwa [e, he] at this
 
+/-! ## Splitting a class check into one step per declaration
+
+For large bounds the kernel keeps every intermediate result of one
+declaration in memory, so a whole chain in one `decide` can run out of
+memory.  `walk_of_steps` lets a certificate check each step separately. -/
+
+def stepOK (c : Cert) (lv : Level) (Lcur c0 e : Nat) : Bool :=
+  stepPre c lv Lcur c0 && e % lv.L == c0 &&
+  (((e : Int) - dval c lv c0) % (lv.q : Int) == 0) &&
+  decide (e < Nat.lcm lv.L lv.q)
+
+def dfl : Level := ⟨1, 1, 0⟩
+
+/-- Modulus before step `k`. -/
+def Lat (Lcur : Nat) (ls : List Level) : Nat → Nat
+  | 0 => Lcur
+  | k+1 => Nat.lcm (ls.getD k dfl).L (ls.getD k dfl).q
+
+/-- Candidate before step `k`. -/
+def cat (c0 : Nat) (ch : List Nat) : Nat → Nat
+  | 0 => c0
+  | k+1 => ch.getD k 0
+
+theorem walk_cons (c : Cert) (Lcur c0 : Nat) (lv : Level) (rest : List Level) (e : Nat)
+    (ch : List Nat) (dead : Bool) :
+    walk c Lcur c0 (lv :: rest) (e :: ch) dead
+      = (stepOK c lv Lcur c0 e && walk c (Nat.lcm lv.L lv.q) e rest ch dead) := by
+  simp only [walk, stepOK, Bool.and_assoc]
+
+theorem walk_of_steps (c : Cert) (dead : Bool) :
+    ∀ (ch : List Nat) (ls : List Level) (Lcur c0 : Nat),
+    ch.length ≤ ls.length →
+    (∀ k, k < ch.length → stepOK c (ls.getD k dfl) (Lat Lcur ls k) (cat c0 ch k) (ch.getD k 0) = true) →
+    walk c (Lat Lcur ls ch.length) (cat c0 ch ch.length) (ls.drop ch.length) [] dead = true →
+    walk c Lcur c0 ls ch dead = true := by
+  intro ch
+  induction ch with
+  | nil => intro ls Lcur c0 _ _ h; simpa [Lat, cat] using h
+  | cons e ch ih =>
+    intro ls Lcur c0 hlen hst hend
+    cases ls with
+    | nil => simp at hlen
+    | cons lv rest =>
+      rw [walk_cons]
+      simp only [Bool.and_eq_true]
+      refine ⟨by simpa [Lat, cat] using hst 0 (by simp), ?_⟩
+      apply ih rest (Nat.lcm lv.L lv.q) e (by simp at hlen; omega)
+      · intro k hk
+        have := hst (k+1) (by simp; omega)
+        cases k with
+        | zero => simpa [Lat, cat] using this
+        | succ k => simpa [Lat, cat] using this
+      · simp only [List.length_cons] at hend
+        cases hch : ch.length with
+        | zero =>
+          have h0 : ch = [] := List.eq_nil_of_length_eq_zero hch
+          subst h0
+          simpa [Lat, cat] using hend
+        | succ k =>
+          rw [hch] at hend
+          simpa [Lat, cat] using hend
+
 end LrsSieve
