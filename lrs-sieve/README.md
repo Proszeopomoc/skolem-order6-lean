@@ -124,6 +124,8 @@ This is the local-zero pinning of [skolem-2520 PR #12](https://github.com/TORNAD
 
 PR #12's unformalized bound, 10^4341328, is far larger. What is new here is the kernel check.
 
+- **The survey's open order-6 sequence (above), below 10^10000.** The same method gives `split/SurveyE1000c` (`∀ n, n < 10^1000 → u n ≠ 0`, 249 steps, 1 min 19 s) and `split/SurveyE10000` (`∀ n, n < 10^10000 → u n ≠ 0`, 2564 steps, 34 min on 2 cores), both with standard axioms only, Lean 4.34.1, 18 December 2026. The survey certifies 10^1000 numerically with the SKOLEM tool; this is ten times as many digits, checked by the Lean kernel. It is still a bounded result: the instance stays open.
+
 ## Benchmark: the 4851-sequence family
 
 `benchmark/` runs the tool on 4851 sequences of the form `u(n) = n + 2Re(c z^n) + 2Re(d w^n)`.
