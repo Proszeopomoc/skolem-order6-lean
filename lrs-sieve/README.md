@@ -1,0 +1,100 @@
+# lrs-sieve: Lean-checked "no zero below 2^B" certificates for linear recurrences
+
+This is a small tool. It takes an integer linear recurrence and its initial values and does two things:
+
+1. A Python script finds every possible zero `n < 2^B`, with `B = 64` by default.
+2. The script writes a Lean 4 certificate. The Lean kernel checks it with standard axioms only: no `native_decide` and no Mathlib.
+
+The checked statement is
+
+```
+∀ n, n < 2^B → u n ≠ 0          -- or: u n = 0 → n ∈ [listed zeros]
+```
+
+This holds for every sequence `u` that satisfies the recurrence with the given initial values.
+
+*Polski skrót:* narzędzie dla rekurencji liniowej z członem `a·n` znajduje wszystkie zera poniżej 2^64 metodą sita p-adycznych cyfr. Wydaje też certyfikat Lean, który jądro Lean sprawdza w około minutę. To uogólnienie metody cyfr binarnych z dowodu „New Hard” na dowolne takie rekurencje.
+
+## Scope
+
+- **Supported recurrences.** The characteristic polynomial must have the root 1 with multiplicity exactly 2. Then the sequence can be written as `m·u(n) = a·n + b + w(n)`, where `Q(E) w = 0`, `P = (x-1)^2 Q` and `a ≠ 0`. Examples are the SKOLEM-tool "New Hard" order-six recurrence and its Frobenius-descent family `m + 65^c S(m+d)`.
+- **What the result is.** It is a bounded result: it is not a solution of the Skolem problem, and it says nothing about `n ≥ 2^B`.
+- **When the tool gives up.** It needs a small prime `p` for which the level chain below works. It searches the primes below 60 and reports failure if none works.
+- **Larger bounds.** The Python sieve handles `B = 256` in seconds. The Lean check of a 128-bit certificate of order six currently needs more than 4 GB of memory, so 64 bits is the default until the kernel evaluation is made leaner.
+
+## Method
+
+The method is a p-adic digit sieve, generalizing `BinaryOrbit.exact_digits`.
+
+1. **Choose levels.** Pick a prime `p` and levels `(L_k, q_k)` with `X^{L_k} ≡ 1` in `(Z/q_k)[X]/(Q)`. Then `w(n) mod q_k` depends only on `n mod L_k`.
+2. **Refine the candidate.** Suppose `u(n) = 0` and `n ≡ c (mod L_k)`. Then `a·n ≡ -(b + w(c)) (mod q_k)`, which fixes `n mod q_k`. Combining it with `n ≡ c (mod L_k)` fixes `n mod L_{k+1} = lcm(L_k, q_k)`.
+3. **Follow each class.** Every residue class mod `L_0` therefore has one candidate, refined level by level. A class can end in three ways:
+   - it **dies**, because the two congruences are incompatible;
+   - it reaches `L ≥ 2^B` with a **candidate `≥ 2^B`**, so it has no zero below `2^B`;
+   - it reaches `L ≥ 2^B` with a **candidate below `2^B`**, which is a genuine zero and goes into the zero list.
+
+All of these steps are plain congruence arithmetic, so a computer can check them.
+
+## The Lean part (`lean/LrsSieve`)
+
+| File | Content |
+|---|---|
+| `Ops.lean` | Polynomials as shift operators: `ap A s n = Σ A[i]·s(n+i)`. Linearity; composition `ap (A*B) = A(E)∘B(E)`; commutation. |
+| `Power.lean` | `xpow` computes `X^e mod (Q, q)` by square-and-multiply with structural recursion. `xpow_rep` proves the meaning: `q ∣ s(n+e) - ap R s n` for every solution `s` of `Q`. `period` derives the periodicity mod `q`. |
+| `Sieve.lean` | The certificate format `Cert`, the `Bool` checker, and `sound` / `sound_of`: if the checker accepts, every zero below `N` is listed. |
+
+The checker is proven sound once. For a concrete recurrence the kernel only evaluates the checker (`decide +kernel`). The generated certificate splits that work into one declaration per level and per residue class, which keeps memory bounded.
+
+## Usage
+
+```
+python3 python/lrs_sieve.py --coeffs 10,-19,532,-5267,8970,-4225 \
+    --init 76,499,4134,37393,228720,1799543 --bits 64 \
+    --lean lean/certs/NewHard64.lean --name NewHard64
+./build.sh
+```
+
+`--coeffs c_1,…,c_r` means `u(n) = c_1 u(n-1) + … + c_r u(n-r)`.
+
+## Bundled certificates (checked by `build.sh`)
+
+| Certificate | Recurrence | Result | Kernel time |
+|---|---|---|---|
+| `NewHard64` | SKOLEM-tool "New Hard", order 6 | no zero below 2^64 | ≈ 80 s, 1.6 GB |
+| `Fam1_0` | family member `m + 65·S(m)` | no zero below 2^64 | ≈ 80 s |
+| `Planted195` | family member shifted to vanish at 195 | the only zero below 2^64 is 195 | ≈ 80 s |
+| `Order3` | `u(n) = n − 7 + 3·2^n` | the only zero below 2^64 is 1 | ≈ 15 s |
+
+All `main` theorems depend only on `[propext, Classical.choice, Quot.sound]`.
+
+The Python tests (`python/test_sieve.py`) compare the sieve with brute force. They cover New Hard, the family members, planted zeros, and 133 random recurrences. On these the reported zero lists are exactly the brute-force zeros.
+
+## Why this may matter for software verification
+
+- **Loop safety as a zero question.** For a linear loop `x := A·x`, asking whether some linear function of the state ever hits zero, for example a guard or an error state, is exactly a zero question for a recurrence.
+- **Where bounded model checking stops.** A bounded model checker unrolls the loop a few thousand times.
+- **What this certificate covers.** It covers every 64-bit iteration count at once. An independent checker, the Lean kernel, can re-check it in about a minute.
+- **The limitation.** The tool currently handles only recurrences with a linear term.
+
+## Prior work and honesty note
+
+p-adic arguments for zeros of linear recurrences are classical: Skolem, Mahler and Lech; Strassmann's theorem; and the p-adic steps inside the SKOLEM tool. The specific contribution here is engineering:
+
+- a reflective, kernel-checked certificate format, with soundness proven once;
+- the generic "digit sieve" for recurrences with a linear term.
+
+We have not done a literature search that would justify calling this new. Please check before citing it as such.
+
+## Attribution
+
+- **Michał Machura** (independent researcher) asked for this tool on 18 December 2026, in a conversation about the usefulness of the "New Hard" proof.
+- **The binary digit method** comes from his repository work, developed with ChatGPT: `BinaryOrbit.exact_digits`, `predict`, `ret` in `skolem-order6-lean` / `doam-engine`.
+- **Claude (Anthropic, Opus 5.5)** carried out:
+  - the generalization to arbitrary primes and recurrences;
+  - the Python tool;
+  - the Lean checker and its soundness proof;
+  - the tests.
+
+  This was interactive work, not an unattended agent.
+
+Related publication: aiXiv:2612.07002 (Baker-conditional result for New Hard).
