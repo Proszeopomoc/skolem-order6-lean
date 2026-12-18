@@ -1,0 +1,68 @@
+name: lrs-sieve DOAM-4851 benchmark (Lean certificates)
+
+# Runs the lrs-sieve tool on all 4851 sequences of the DOAM 1.1 benchmark,
+# writes a Lean certificate for each and checks it with the Lean kernel.
+# Standard GitHub-hosted runners are free on public repositories.
+on:
+  workflow_dispatch:
+    inputs:
+      bits:
+        description: "bound 2^bits"
+        default: "64"
+  push:
+    branches: [tool/lrs-sieve]
+    paths: ["lrs-sieve/benchmark/RUN"]
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,
+            24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.34.1 (elan)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the checker library
+        working-directory: lrs-sieve/lean
+        run: |
+          lean --version
+          mkdir -p build/LrsSieve
+          for m in Ops Power Sieve; do LEAN_PATH=$PWD/build lean -o build/LrsSieve/$m.olean LrsSieve/$m.lean; done
+      - name: Sieve, write and check certificates
+        working-directory: lrs-sieve/benchmark
+        run: |
+          LEAN_PATH=$PWD/../lean/build python3 run_shard.py 48 ${{ matrix.k }} out \
+            --bits "${{ github.event.inputs.bits || '64' }}" --lean --jobs 3
+          tar czf out/certs.tgz -C out certs && rm -rf out/certs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.k }}
+          path: lrs-sieve/benchmark/out
+
+  summary:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: lrs-sieve/benchmark/all
+      - name: Aggregate
+        working-directory: lrs-sieve/benchmark
+        run: |
+          python3 aggregate.py all
+          cat all/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: |
+            lrs-sieve/benchmark/all/summary.json
+            lrs-sieve/benchmark/all/SUMMARY.md

@@ -1,0 +1,6 @@
+lrs-sieve
+Copyright 2026 Michał Machura
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Written in interactive work of Michał Machura with Claude (Anthropic);
+the binary-digit method it generalizes was developed with ChatGPT (OpenAI).

@@ -88,6 +88,20 @@ p-adic arguments for zeros of linear recurrences are classical: Skolem, Mahler a
 
 We have not done a literature search that would justify calling this new. Please check before citing it as such.
 
+## Benchmark: the DOAM 4851 sequences
+
+`benchmark/` runs the tool on all 4851 sequences of the DOAM Engine 1.1 benchmark, `u(n) = n + 2Re(c z^n) + 2Re(d w^n)`. DOAM 1.1 classified them as 1758 certified, 366 with a zero, and 2727 unknown.
+
+- `dataset_doam4851.py` rebuilds the list and checks it against DOAM's records.
+- `run_shard.py` sieves the sequences and writes and checks the Lean certificates.
+- `aggregate.py` summarizes the results.
+
+The GitHub Actions workflow `.github/workflows/lrs-sieve-benchmark.yml` runs everything in 48 parallel jobs. It is free on a public repository.
+
+## License
+
+Apache-2.0, see `LICENSE` and `NOTICE`.
+
 ## Attribution
 
 - **Michał Machura** (independent researcher) asked for this tool on 18 December 2026, in a conversation about the usefulness of the "New Hard" proof.
