@@ -23,3 +23,7 @@ Prior proof: https://aixiv.online/abs/2612.03712
 Survey: https://people.mpi-sws.org/~joel/publications/skolem_and_positivity_survey26abs.html
 
 The proof was locally compiled on 13 December 2026. Independent reproduction is welcome.
+
+## License
+
+Copyright 2026 Michał Machura. Licensed under the Apache License, Version 2.0; see [LICENSE](LICENSE).
