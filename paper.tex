@@ -12,7 +12,7 @@
 We present a machine-checked proof that the integer linear recurrence sequence in equation (13), Section 8.3 of Bacik et al.'s 2026 survey of the Skolem and positivity problems never vanishes. The sequence begins \(12,49,374,6003,21520,150773\). We reconstruct the modular and 23-adic mechanism of a prior proof dated 11 December 2026 in exact Gaussian-integer orbital coordinates. The Lean 4.35.0 formalization verifies the initial conditions, recurrence, uniqueness, modular restriction and unbounded-index nonvanishing theorem. Both final theorems compile without \texttt{sorryAx}. This is a formal verification of one specific instance, not a solution of the general order-six Skolem problem.
 \end{abstract}
 \section{Statement and provenance}
-Bacik et al.~\cite{survey} present an order-six recurrence at the Skolem frontier. A prior AI-assisted elementary solution was published by Tornado guy on 11 December 2026~\cite{prior}. We give a formal reconstruction of the same modular and lifting mechanism using exact orbital state transitions. We do not claim independent priority or a fundamentally new arithmetic method.
+Bacik et al.~\cite{survey} present an order-six recurrence at the Skolem frontier. A prior AI-assisted elementary solution was published by Tornado guy (GitHub: TORNADOG69) on 11 December 2026~\cite{prior}. We give a formal reconstruction of the same modular and lifting mechanism using exact orbital state transitions. We do not claim independent priority or a fundamentally new arithmetic method.
 \begin{theorem}
 Let \(u:\mathbb N\to\mathbb Z\) have initial values \(12,49,374,6003,21520,150773\) and satisfy
 \[
@@ -74,6 +74,6 @@ The complete source, compiler record and reproduction instructions are available
 The construction is an exact discrete orbital representation of the known arithmetic mechanism, not a proof of all order-six instances. The different coefficients of the harder preset studied separately prevent direct transfer of this argument. ChatGPT (GPT-6.2 in the formalization and write-up conversation) assisted with mathematical reconstruction, coding, debugging and drafting; the Lean kernel checked the final code. The earlier proof by Tornado guy is acknowledged explicitly. The initial compiler attempt failed on a library lemma name; replacing \texttt{Int.ofNat\_add} with \texttt{Int.natCast\_add} gave the successful build. No claim is made that this is the first formalization worldwide.
 \begin{thebibliography}{9}
 \bibitem{survey} P. Bacik, T. Karimov, F. Luca, J. Nieuwveld, J. Ouaknine, D. Purser, and J. Worrell, \emph{A Survey of the Skolem and Positivity Problems for Linear Recurrence Sequences}, 2026, Section 8.3, equation (13). \url{https://people.mpi-sws.org/~joel/publications/skolem_and_positivity_survey26abs.html}.
-\bibitem{prior} Tornado guy, \emph{An elementary proof that a specific order-six Skolem sequence never vanishes}, 11 December 2026, DOI \href{https://doi.org/10.5281/zenodo.25076696}{10.5281/zenodo.25076696}; \url{https://aixiv.online/abs/2612.03712}.
+\bibitem{prior} Tornado guy (GitHub: TORNADOG69), \emph{An elementary proof that a specific order-six Skolem sequence never vanishes}, 11 December 2026, DOI \href{https://doi.org/10.5281/zenodo.25076696}{10.5281/zenodo.25076696}; \url{https://aixiv.online/abs/2612.03712}.
 \end{thebibliography}
 \end{document}
