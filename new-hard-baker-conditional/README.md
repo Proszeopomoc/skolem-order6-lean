@@ -30,6 +30,17 @@ Expected: every module PASS, and
 'BakerConditional.no_zero_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BakerConditional.is_new_hard' does not depend on any axioms
 
+## Modular barrier (added 22 December 2026)
+
+src/NewHardBarrier.lean proves `NewHardBarrier.barrier`: for every sequence
+with the New Hard initial values and recurrence, and every prime p < 1000
+(168 primes, counted in Lean), some term u(n) is divisible by p (largest
+witness n = 3398, for p = 757). So no congruence modulo a prime below 1000
+can exclude a zero; this is why the result above needs an input beyond
+modular arithmetic (the abc hypothesis). Axioms: [propext, Quot.sound].
+The statement for every modulus m (via the unique local zero at each
+prime, TORNADOG69/skolem-2520 PR #12) is not formalized here.
+
 Files in src/: ZeroPhase, OrbitFormula, BinaryOrbit and the Abc*.lean chain
 come from the author's research repository (Abc*.lean: namespace renamed
 GlobalSeparation -> AbcSide only, to avoid a name clash). LowerBound257,
