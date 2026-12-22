@@ -30,6 +30,25 @@ Expected: every module PASS, and
 'BakerConditional.no_zero_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BakerConditional.is_new_hard' does not depend on any axioms
 
+## Conclusion (22 December 2026)
+
+For the SKOLEM-tool "New Hard" order-six recurrence we prove in Lean 4,
+without Mathlib:
+
+1. Unconditionally, u(n) ≠ 0 for all n < 10^10000 (multi-prime certificate
+   `NewHardE10000`, branch `tool/lrs-sieve`, folder `lrs-sieve/lean/split/`;
+   kernel-checked, standard axioms only). The aiXiv paper 2612.07002 states the
+   earlier bound 2^257 (`LowerBound257` here).
+2. Conditionally: if every coprime triple a + b = c with c ≥ 4^(2^257)
+   satisfies c^9 < rad(abc)^10, then u(n) ≠ 0 for all n
+   (`BakerConditional.no_zero_of_abc`).
+3. Barrier: every prime p < 1000 divides some term, so no congruence modulo
+   such a prime excludes a zero (`NewHardBarrier.barrier`).
+
+Hypothesis 2 follows from Baker's explicit abc conjecture by a paper argument
+(Robin's bound), not formalized. Whether New Hard has a zero remains
+unconditionally open.
+
 ## Modular barrier (added 22 December 2026)
 
 src/NewHardBarrier.lean proves `NewHardBarrier.barrier`: for every sequence
