@@ -2,8 +2,9 @@
 
 Status: reformulation and observation, not a new theorem.
 
-For every prime p the New Hard sequence u(n) has exactly one p-adic zero
-z_p (TORNADOG69/skolem-2520, PR #12: the index map is a dilation at p).
+By TORNADOG69/skolem-2520, PR #12, the index map is a dilation at each prime,
+so given the residues at smaller primes there is exactly one local zero z_p
+at p, and any zero n >= 64 is pinned to one residue class.
 For p < 1000 the existence of a term divisible by p is checked in Lean
 (src/NewHardBarrier.lean). So no congruence modulo such a prime can exclude
 a zero; the obstruction is not local.
