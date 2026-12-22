@@ -100,7 +100,9 @@ u(n) = 2(-4+7i)^n + 2(-4-7i)^n + 4(8+i)^n + 4(8-i)^n + n
      = 12, 49, 374, 6003, 21520, 150773, ...
 ```
 
-It has the same recurrence as New Hard and different initial values. It has zeros modulo every m >= 2 (their Proposition 53), so no modular certificate exists. The survey certifies zero-freeness up to 10^1000 with the SKOLEM tool's p-adic method (17-adic zeros); the unbounded question is open.
+It has the same recurrence as New Hard and different initial values. It has zeros modulo every m >= 2 (their Proposition 53), so no modular certificate exists. The survey certifies zero-freeness up to 10^1000 with the SKOLEM tool's p-adic method (17-adic zeros); the survey lists the unbounded question as open.
+
+**Status update: this sequence is solved.** Tornado guy (GitHub: TORNADOG69) gave an elementary proof that it never vanishes (11 December 2026, aiXiv 2612.03712, DOI 10.5281/zenodo.25076696), and Michał Machura formalized it in Lean 4 (`FormerHard6.lean` on the `main` branch of this repository, theorem `Orbital.order6_no_zero`, standard axioms only). The bounded certificates below were made before this was noticed; they only test the tool on this sequence and add nothing to that full proof.
 
 Here the 29-adic digit sieve (p = 29, L0 = 14; all 14 residue classes survive every level and end above the bound) gives a kernel-checked certificate:
 
@@ -124,7 +126,7 @@ This is the local-zero pinning of [skolem-2520 PR #12](https://github.com/TORNAD
 
 PR #12's unformalized bound, 10^4341328, is far larger. What is new here is the kernel check.
 
-- **The survey's open order-6 sequence (above), below 10^10000.** The same method gives `split/SurveyE1000c` (`∀ n, n < 10^1000 → u n ≠ 0`, 249 steps, 1 min 19 s) and `split/SurveyE10000` (`∀ n, n < 10^10000 → u n ≠ 0`, 2564 steps, 34 min on 2 cores), both with standard axioms only, Lean 4.34.1, 18 December 2026. The survey certifies 10^1000 numerically with the SKOLEM tool; this is ten times as many digits, checked by the Lean kernel. It is still a bounded result: the instance stays open.
+- **The survey's open order-6 sequence (above), below 10^10000.** The same method gives `split/SurveyE1000c` (`∀ n, n < 10^1000 → u n ≠ 0`, 249 steps, 1 min 19 s) and `split/SurveyE10000` (`∀ n, n < 10^10000 → u n ≠ 0`, 2564 steps, 34 min on 2 cores), both with standard axioms only, Lean 4.34.1, 18 December 2026. The survey certifies 10^1000 numerically with the SKOLEM tool; this is ten times as many digits, checked by the Lean kernel. These bounded results are tool tests only: the sequence is fully solved by `FormerHard6.lean` (see above).
 
 ## Benchmark: the 4851-sequence family
 
