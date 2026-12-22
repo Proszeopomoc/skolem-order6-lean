@@ -91,7 +91,7 @@ p-adic arguments for zeros of linear recurrences are classical: Skolem, Mahler a
 
 We have not done a literature search that would justify calling this new. Please check before citing it as such.
 
-## An open instance from the 2026 survey
+## A survey instance (open in the survey, now solved)
 
 Bacik, Karimov, Luca, Nieuwveld, Ouaknine, Purser and Worrell, *A Survey of the Skolem and Positivity Problems for Linear Recurrence Sequences* (26 July 2026), equations (8) and (13), list as central open problem 2 the order-six sequence
 
@@ -126,7 +126,7 @@ This is the local-zero pinning of [skolem-2520 PR #12](https://github.com/TORNAD
 
 PR #12's unformalized bound, 10^4341328, is far larger. What is new here is the kernel check.
 
-- **The survey's open order-6 sequence (above), below 10^10000.** The same method gives `split/SurveyE1000c` (`∀ n, n < 10^1000 → u n ≠ 0`, 249 steps, 1 min 19 s) and `split/SurveyE10000` (`∀ n, n < 10^10000 → u n ≠ 0`, 2564 steps, 34 min on 2 cores), both with standard axioms only, Lean 4.34.1, 18 December 2026. The survey certifies 10^1000 numerically with the SKOLEM tool; this is ten times as many digits, checked by the Lean kernel. These bounded results are tool tests only: the sequence is fully solved by `FormerHard6.lean` (see above).
+- **The survey's order-6 sequence (above, now solved), below 10^10000.** The same method gives `split/SurveyE1000c` (`∀ n, n < 10^1000 → u n ≠ 0`, 249 steps, 1 min 19 s) and `split/SurveyE10000` (`∀ n, n < 10^10000 → u n ≠ 0`, 2564 steps, 34 min on 2 cores), both with standard axioms only, Lean 4.34.1, 18 December 2026. The survey certifies 10^1000 numerically with the SKOLEM tool; this is ten times as many digits, checked by the Lean kernel. These bounded results are tool tests only: the sequence is fully solved by `FormerHard6.lean` (see above).
 
 ## Benchmark: the 4851-sequence family
 
